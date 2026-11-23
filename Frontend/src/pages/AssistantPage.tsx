@@ -1,4 +1,5 @@
-﻿import { Bot, FileSearch, ShieldCheck, Sparkles } from "lucide-react";
+﻿import { Bot, FileSearch, FolderKanban, ShieldCheck, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 import { ErrorAlert } from "../components/ErrorAlert";
 import { PageHeader } from "../components/PageHeader";
 import { useAiStatus } from "../hooks/useAi";
@@ -19,7 +20,7 @@ export function AssistantPage() {
     ? "bg-[#E8F5EE] text-success"
     : statusQuery.isError
       ? "bg-[#FBE9E9] text-danger"
-      : "bg-[#F0E9F8] text-area-ai";
+      : "bg-[#EDF0EA] text-area-ai";
 
   return (
     <div>
@@ -41,7 +42,7 @@ export function AssistantPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.75fr)]">
         <section className="overflow-hidden rounded-3xl border border-area-ai/20 bg-surface shadow-card">
-          <div className="flex flex-col gap-4 border-b border-area-ai/15 bg-gradient-to-r from-[#F0E9F8] via-white to-[#EAF1F5] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex flex-col gap-4 border-b border-area-ai/15 bg-gradient-to-r from-[#EDF0EA] via-white to-[#E9EFEC] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-area-ai text-white shadow-sm">
                 <Bot className="h-6 w-6" />
@@ -58,7 +59,7 @@ export function AssistantPage() {
           </div>
 
           <div className="flex min-h-[360px] flex-col items-center justify-center bg-white px-5 py-10 text-center sm:px-10">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0E9F8] text-area-ai">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EDF0EA] text-area-ai">
               {connected ? <Sparkles className="h-6 w-6" /> : <Bot className="h-6 w-6" />}
             </span>
             <h2 className="mt-5 text-xl font-semibold text-ink">
@@ -101,7 +102,7 @@ export function AssistantPage() {
         <aside className="space-y-4">
           <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0E9F8] text-area-ai"><Sparkles className="h-5 w-5" /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EDF0EA] text-area-ai"><Sparkles className="h-5 w-5" /></span>
               <div>
                 <h2 className="text-base font-semibold text-ink">Agent guardrails</h2>
                 <p className="text-xs text-muted">What the workspace protects</p>
@@ -118,6 +119,17 @@ export function AssistantPage() {
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Connection details</p>
             <p className="mt-2 text-sm leading-6 text-muted">{status?.provider ? `Provider: ${status.provider}` : "No model provider is currently reported."}</p>
             <p className="mt-3 rounded-xl bg-soft px-3 py-2 text-xs font-medium text-muted">Status: {statusLabel}</p>
+          </section>
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9EFEC] text-secondary"><FolderKanban className="h-5 w-5" /></span>
+              <div>
+                <h2 className="text-base font-semibold text-ink">Document workflow</h2>
+                <p className="text-xs text-muted">Project sources remain available</p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-muted">Upload project files and review their processing and verification status in the project workspace. Agent conversation is not enabled in this build.</p>
+            <Link to="/projects" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold text-secondary hover:bg-soft">Open projects</Link>
           </section>
         </aside>
       </div>

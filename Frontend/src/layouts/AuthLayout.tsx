@@ -1,4 +1,4 @@
-﻿import { Outlet, useLocation } from "react-router-dom";
+﻿import { Link, Outlet, useLocation } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
 
 const authImage =
@@ -10,7 +10,7 @@ export function AuthLayout() {
     <div className="grid min-h-svh auth-canvas lg:grid-cols-[1.04fr_0.96fr]">
       <aside className="relative hidden overflow-hidden bg-secondary p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
         <img src={authImage} alt="Construction project in progress" className="absolute inset-0 h-full w-full object-cover animate-image-drift" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-secondary/95 via-[#31556F]/85 to-area-ai/70" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-secondary/95 via-[#4B5D59]/85 to-area-ai/70" />
         <div className="relative">
           <BrandMark inverse />
         </div>
@@ -41,6 +41,10 @@ export function AuthLayout() {
         </div>
         <main className="grid flex-1 place-items-center px-4 py-8 sm:px-7 sm:py-10 lg:px-10">
           <div key={location.pathname} className="page-enter w-full max-w-md">
+            <div className="mb-4 flex items-center justify-between gap-3 text-sm">
+              <Link to="/" className="font-medium text-muted hover:text-secondary">Back to home</Link>
+              <Link to="/admin/login" className="font-semibold text-area-admin hover:underline">Admin portal</Link>
+            </div>
             <Outlet />
           </div>
         </main>

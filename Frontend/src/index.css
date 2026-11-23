@@ -3,35 +3,35 @@
 @theme {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", "Manrope", ui-sans-serif, sans-serif;
-  --color-accent: #e8772e;
+  --color-accent: #d47a3f;
   --color-accent-foreground: #ffffff;
-  --color-accent-soft: #fdf0e7;
-  --color-secondary: #2f5d7c;
-  --color-ink: #22262b;
-  --color-muted: #6b7179;
-  --color-subtle: #9aa0a8;
-  --color-canvas: #f5f4f0;
-  --color-surface: #ffffff;
-  --color-soft: #faf9f6;
-  --color-line: #e3e1db;
-  --color-accent-text: #b85a1c;
-  --color-area-storefront: #a8432a;
-  --color-area-customer: #1e4e8c;
-  --color-area-vendor: #7a5230;
-  --color-area-admin: #4a5560;
-  --color-area-ai: #6d4ab0;
-  --color-success: #2e7d4f;
-  --color-warning: #e0a800;
-  --color-warning-text: #8a6100;
-  --color-danger: #c62828;
-  --color-information: #2a7fbf;
-  --color-neutral: #8a9099;
-  --shadow-card: 0 1px 2px rgba(34, 38, 43, 0.04), 0 14px 34px -26px rgba(34, 38, 43, 0.28);
+  --color-accent-soft: #f7e9dc;
+  --color-secondary: #3f5255;
+  --color-ink: #2a2d2b;
+  --color-muted: #6b706d;
+  --color-subtle: #959992;
+  --color-canvas: #f3f0e9;
+  --color-surface: #fffefc;
+  --color-soft: #f8f6f1;
+  --color-line: #e3ddd2;
+  --color-accent-text: #9f5127;
+  --color-area-storefront: #a65732;
+  --color-area-customer: #48606a;
+  --color-area-vendor: #80634a;
+  --color-area-admin: #475052;
+  --color-area-ai: #59665b;
+  --color-success: #467451;
+  --color-warning: #bd871f;
+  --color-warning-text: #775514;
+  --color-danger: #b7483d;
+  --color-information: #5c7775;
+  --color-neutral: #858981;
+  --shadow-card: 0 1px 2px rgba(42, 45, 43, 0.04), 0 14px 34px -26px rgba(42, 45, 43, 0.24);
 }
 
 :root {
   color-scheme: light;
-  --shadow-card-hover: 0 16px 36px -22px rgba(34, 38, 43, 0.32), 0 4px 12px rgba(47, 93, 124, 0.08);
+  --shadow-card-hover: 0 16px 36px -22px rgba(42, 45, 43, 0.32), 0 4px 12px rgba(63, 82, 85, 0.08);
 }
 
 html,
@@ -46,9 +46,9 @@ html {
 
 body {
   margin: 0;
-  background-color: #f5f4f0;
-  background-image: radial-gradient(ellipse at 88% 4%, rgba(47, 93, 124, 0.09), transparent 34rem), radial-gradient(ellipse at 4% 64%, rgba(109, 74, 176, 0.045), transparent 30rem);
-  color: #22262b;
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(ellipse at 88% 4%, rgba(63, 82, 85, 0.08), transparent 34rem), radial-gradient(ellipse at 4% 64%, rgba(89, 102, 91, 0.04), transparent 30rem);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -78,12 +78,12 @@ h4,
 }
 
 .app-canvas {
-  background-color: #f5f4f0;
-  background-image: radial-gradient(ellipse at 92% 0%, rgba(47, 93, 124, 0.075), transparent 34rem), radial-gradient(ellipse at 4% 68%, rgba(109, 74, 176, 0.04), transparent 28rem);
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(ellipse at 92% 0%, rgba(63, 82, 85, 0.07), transparent 34rem), radial-gradient(ellipse at 4% 68%, rgba(89, 102, 91, 0.04), transparent 28rem);
 }
 
 .auth-canvas {
-  background-image: radial-gradient(ellipse at 80% 12%, rgba(47, 93, 124, 0.09), transparent 32rem), linear-gradient(145deg, #faf9f6 0%, #f5f4f0 62%, #f0eef5 100%);
+  background-image: radial-gradient(ellipse at 80% 12%, rgba(63, 82, 85, 0.08), transparent 32rem), linear-gradient(145deg, #f8f6f1 0%, #f3f0e9 62%, #ecebe4 100%);
 }
 
 .page-enter {
@@ -129,11 +129,15 @@ h4,
 }
 
 .agent-glow {
-  background-image: radial-gradient(ellipse at 82% 8%, rgba(109, 74, 176, 0.28), transparent 24rem), linear-gradient(135deg, #2f5d7c 0%, #315b78 55%, #514276 100%);
+  background-image: radial-gradient(ellipse at 82% 8%, rgba(89, 102, 91, 0.22), transparent 24rem), linear-gradient(135deg, #3f5255 0%, #475957 55%, #74624D 100%);
 }
 
 .auth-visual {
   transform-origin: center;
+}
+
+.brand-mark-image {
+  filter: brightness(1.12) contrast(1.04) saturate(0.98);
 }
 
 tbody tr {
@@ -141,7 +145,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background-color: #faf9f6;
+  background-color: #f8f6f1;
 }
 
 @keyframes page-enter {
@@ -165,13 +169,13 @@ tbody tr:hover {
 }
 
 @keyframes status-pulse {
-  0%, 100% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(42, 127, 191, 0); }
-  50% { opacity: 1; box-shadow: 0 0 0 4px rgba(42, 127, 191, 0.13); }
+  0%, 100% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(92, 119, 117, 0); }
+  50% { opacity: 1; box-shadow: 0 0 0 4px rgba(92, 119, 117, 0.12); }
 }
 
 ::selection {
-  background: #e6edf2;
-  color: #2f5d7c;
+  background: #f7e9dc;
+  color: #3f5255;
 }
 
 @media (prefers-reduced-motion: reduce) {

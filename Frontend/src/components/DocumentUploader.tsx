@@ -89,7 +89,7 @@ export function DocumentUploader({ projectId }: DocumentUploaderProps) {
         onDrop={onDrop}
         className={`flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed px-4 py-8 text-center transition ${
           isDragging
-            ? "border-secondary bg-[#F0E9F8]"
+            ? "border-secondary bg-[#EDF0EA]"
             : "border-line bg-soft hover:border-secondary/55 hover:bg-white"
         }`}
       >
@@ -112,7 +112,7 @@ export function DocumentUploader({ projectId }: DocumentUploaderProps) {
         </Button>
       </label>
       {upload.isPending ? (
-        <p className="rounded-xl border border-[#CDE5F4] bg-[#EAF4FB] px-4 py-3 text-sm font-medium text-information">Uploading document...</p>
+        <p className="rounded-xl border border-[#CFDAD6] bg-[#EDF2EF] px-4 py-3 text-sm font-medium text-information">Uploading document...</p>
       ) : null}
       {localError ? <ErrorAlert title="Upload blocked" message={localError} /> : null}
       {upload.isError ? (

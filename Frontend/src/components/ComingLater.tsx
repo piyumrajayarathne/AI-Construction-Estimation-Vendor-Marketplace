@@ -14,19 +14,19 @@ const AREA = {
     eyebrow: "Marketplace",
     color: "text-area-storefront",
     border: "border-area-storefront/25",
-    bg: "bg-[#F8EEEB]",
+    bg: "bg-[#F7EADF]",
   },
   vendor: {
     eyebrow: "Vendor",
     color: "text-area-vendor",
     border: "border-area-vendor/25",
-    bg: "bg-[#F4EEE8]",
+    bg: "bg-[#F1ECE3]",
   },
   admin: {
     eyebrow: "Admin",
     color: "text-area-admin",
     border: "border-area-admin/25",
-    bg: "bg-[#EEEFF1]",
+    bg: "bg-[#ECEBE6]",
   },
 } as const;
 

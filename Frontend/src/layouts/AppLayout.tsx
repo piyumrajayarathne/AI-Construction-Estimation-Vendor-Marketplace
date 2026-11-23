@@ -23,7 +23,6 @@ const NAV = [
   { to: "/assistant", label: "Agent workspace", icon: Bot, end: false },
   { to: "/marketplace", label: "Marketplace", icon: Store, end: false },
   { to: "/vendor", label: "Vendor", icon: Building2, end: false },
-  { to: "/admin", label: "Admin", icon: Shield, end: false },
 ];
 
 export function AppLayout() {
@@ -38,9 +37,12 @@ export function AppLayout() {
     setOpen(false);
   }
 
+  const isAdmin = (user?.role ?? "").trim().toLowerCase() === "admin";
+  const navItems = isAdmin ? [...NAV, { to: "/admin/dashboard", label: "Admin Portal", icon: Shield, end: true }] : NAV;
+
   const nav = (
     <nav aria-label="Workspace navigation" className="space-y-1.5">
-      {NAV.map((item) => (
+      {navItems.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
@@ -65,15 +67,15 @@ export function AppLayout() {
   );
 
   const roleColor =
-    user?.role === "vendor"
-      ? "text-[#E8C9A8]"
-      : user?.role === "admin"
+    (user?.role ?? "").trim().toLowerCase() === "vendor"
+      ? "text-[#D7B58E]"
+      : (user?.role ?? "").trim().toLowerCase() === "admin"
         ? "text-white/70"
-        : "text-[#C9D8E8]";
+        : "text-[#D4DFD9]";
 
   return (
     <div className="min-h-svh app-canvas lg:pl-[260px]">
-      <aside className="fixed inset-y-0 left-0 hidden w-[260px] flex-col border-r border-white/10 bg-gradient-to-b from-secondary via-[#2C5573] to-[#273E55] px-4 py-5 text-white shadow-xl lg:flex sidebar-enter">
+      <aside className="fixed inset-y-0 left-0 hidden w-[260px] flex-col border-r border-white/10 bg-gradient-to-b from-secondary via-[#42575B] to-[#303E42] px-4 py-5 text-white shadow-xl lg:flex sidebar-enter">
         <BrandMark inverse className="px-2" />
         <div className="mt-9 flex-1">
           <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.2em] text-white/40">Workspace</p>
@@ -98,7 +100,7 @@ export function AppLayout() {
       </aside>
 
       <div className="flex min-h-svh flex-col">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-line bg-surface/95 px-4 shadow-[0_1px_3px_rgba(34,38,43,0.04)] backdrop-blur lg:px-8">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-line bg-surface/95 px-4 shadow-[0_1px_3px_rgba(42,45,43,0.04)] backdrop-blur lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"

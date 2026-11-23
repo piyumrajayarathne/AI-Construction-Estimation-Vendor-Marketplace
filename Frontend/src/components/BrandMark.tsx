@@ -1,4 +1,4 @@
-﻿import logoUrl from "../assets/logo.svg";
+﻿import logoUrl from "../assets/Aurabuild Construction Intelligence Logo.png";
 import { cn } from "../utils/cn";
 
 type BrandMarkProps = {
@@ -7,37 +7,14 @@ type BrandMarkProps = {
   inverse?: boolean;
 };
 
-export function BrandMark({
-  className,
-  compact = false,
-  inverse = false,
-}: BrandMarkProps) {
+export function BrandMark({ className, compact = false }: BrandMarkProps) {
   return (
-    <div className={cn("flex items-center gap-2.5", className)}>
-      <img src={logoUrl} alt="" className="h-9 w-9 rounded-lg shadow-sm" />
-      <span className="leading-tight">
-        <span
-          className={cn(
-            "block font-display text-sm font-semibold tracking-[0.12em]",
-            inverse ? "text-white" : "text-ink",
-          )}
-        >
-          AURABUILD
-        </span>
-        {compact ? null : (
-          <span
-            className={cn(
-              "block text-xs font-medium uppercase tracking-[0.16em]",
-              inverse ? "text-white/70" : "text-muted",
-            )}
-          >
-            Construction Intelligence
-          </span>
-        )}
-      </span>
+    <div className={cn("inline-flex items-center rounded-2xl border border-line/80 bg-surface p-1.5 shadow-md shadow-secondary/10", className)}>
+      <img
+        src={logoUrl}
+        alt="AURABUILD Construction Intelligence"
+        className={cn("brand-mark-image block h-auto max-w-full object-contain", compact ? "w-[112px] sm:w-[144px]" : "w-[180px]")}
+      />
     </div>
   );
 }
-
-
-

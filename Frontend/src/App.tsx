@@ -1,8 +1,9 @@
 ﻿import { Navigate, Route, Routes } from "react-router-dom";
-import { GuestRoute, ProtectedRoute } from "./components/ProtectedRoute";
+import { AdminRoute, GuestRoute, ProtectedRoute } from "./components/ProtectedRoute";
 import { AppLayout } from "./layouts/AppLayout";
 import { AuthLayout } from "./layouts/AuthLayout";
 import { AdminHomePage } from "./pages/AdminHomePage";
+import { AdminLoginPage } from "./pages/AdminLoginPage";
 import { AssistantPage } from "./pages/AssistantPage";
 import { CreateProjectPage } from "./pages/CreateProjectPage";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -24,6 +25,9 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/marketplace" element={<MarketplacePage />} />
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route element={<AdminRoute />}><Route path="/admin/dashboard" element={<AdminHomePage />} /></Route>
 
       <Route element={<GuestRoute />}>
         <Route element={<AuthLayout />}>
@@ -44,9 +48,7 @@ export default function App() {
           <Route path="/projects/:projectId/activity" element={<ProjectActivityPage />} />
           <Route path="/projects/:projectId/estimation" element={<EstimationResultsPage />} />
           <Route path="/assistant" element={<AssistantPage />} />
-          <Route path="/marketplace" element={<MarketplacePage />} />
           <Route path="/vendor" element={<VendorHomePage />} />
-          <Route path="/admin" element={<AdminHomePage />} />
         </Route>
       </Route>
 

@@ -17,6 +17,25 @@ export function ProtectedRoute() {
   return <Outlet />;
 }
 
+export function AdminRoute() {
+  const { token, isAuthenticated, isLoading, user } = useAuth();
+  const location = useLocation();
+
+  if (token && isLoading) {
+    return <PageSpinner label="Checking your session" />;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/admin/login" replace state={{ from: location }} />;
+  }
+
+  if ((user?.role ?? "").trim().toLowerCase() !== "admin") {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <Outlet />;
+}
+
 export function GuestRoute() {
   const { token, isAuthenticated, isLoading } = useAuth();
 
@@ -30,5 +49,3 @@ export function GuestRoute() {
 
   return <Outlet />;
 }
-
-

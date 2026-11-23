@@ -68,13 +68,13 @@ export function RegisterPage() {
                   id: "customer" as const,
                   title: "Customer",
                   copy: "Own projects and PDFs",
-                  active: "border-area-customer bg-[#EAF1F8]",
+                  active: "border-area-customer bg-[#EDF0EB]",
                 },
                 {
                   id: "vendor" as const,
                   title: "Vendor",
                   copy: "Marketplace coming later",
-                  active: "border-area-vendor bg-[#F4EEE8]",
+                  active: "border-area-vendor bg-[#F1ECE3]",
                 },
               ]
             ).map((option) => (

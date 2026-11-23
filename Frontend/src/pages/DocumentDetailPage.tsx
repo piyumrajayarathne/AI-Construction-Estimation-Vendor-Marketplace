@@ -94,7 +94,7 @@ export function DocumentDetailPage() {
             </div>
           ) : null}
           {doc.status === "pending" || doc.status === "processing" ? (
-            <div className="rounded-2xl border border-[#BFD9EE] bg-[#EAF4FB] px-4 py-6 text-sm text-information">
+            <div className="rounded-2xl border border-[#CAD7D1] bg-[#EDF2EF] px-4 py-6 text-sm text-information">
               <LoadingState
                 className="py-0"
                 label={
@@ -161,7 +161,7 @@ export function DocumentDetailPage() {
                             {page != null ? `· Page ${page}` : ""}
                           </span>
                           {confidence != null ? (
-                            <span className="rounded-full bg-[#F0E9F8] px-2 py-0.5 font-medium text-secondary">
+                            <span className="rounded-full bg-[#EDF0EA] px-2 py-0.5 font-medium text-secondary">
                               Confidence {formatConfidence(confidence)}
                             </span>
                           ) : null}

@@ -151,7 +151,7 @@ function AgentStatusCard({
     ? "bg-[#E8F5EE] text-success"
     : unavailable
       ? "bg-[#FBE9E9] text-danger"
-      : "bg-[#2B194A] text-[#E3D5F7]";
+      : "bg-[#45534E] text-[#E5E9E0]";
 
   return (
     <section className="relative mb-8 grid gap-5 overflow-hidden rounded-3xl agent-glow p-5 text-white shadow-card sm:p-7 lg:grid-cols-[1.35fr_0.85fr]">
