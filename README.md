@@ -311,7 +311,9 @@ Sprint 1 focuses on establishing the foundation required for future AURABUILD de
 - Docker environment
 - CI/CD workflows
 
-Advanced AI capabilities, semantic document search, estimation intelligence, vendor marketplace functionality, and other future capabilities will be developed in subsequent stages.
+Advanced AI capabilities, semantic document search, and estimation intelligence remain future work.
+
+The public masonry marketplace and customer transaction flows are available on the marketplace feature branch. Live listings and vendor dashboard handoff depend on the vendor catalogue and admin moderation integration. See the [marketplace integration contract](docs/marketplace-integration.md) for API routes, permissions, and inventory rules.
 
 ---
 

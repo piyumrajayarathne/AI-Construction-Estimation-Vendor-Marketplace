@@ -3,3 +3,10 @@ Backend/.venv/
 Backend/.pytest_cache/
 Backend/__pycache__/
 
+# Local marketplace demo and assignment bundle
+/Backend/.marketplace-demo/
+/AURABUILD_Team_Package/
+/Member_3_Marketplace_Customer_Transactions*.zip
+/ASSIGNMENT.md
+/TEAM_INTEGRATION.md
+
