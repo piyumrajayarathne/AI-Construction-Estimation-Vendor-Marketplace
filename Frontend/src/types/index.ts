@@ -133,3 +133,63 @@ export type ApiErrorBody = {
   message?: unknown;
   error?: unknown;
 };
+
+export type VendorProfile = {
+  user_id: string;
+  business_name: string;
+  contact_person: string;
+  phone: string;
+  business_address: string;
+  coverage_areas: string[];
+  description: string;
+  business_type: string;
+  categories: string[];
+  verification_documents: string[];
+  approval_status: "pending" | "approved" | "rejected" | "suspended" | string;
+  updated_at: string;
+};
+
+export type VendorProduct = {
+  id: string;
+  vendor_id: string;
+  name: string;
+  category: string;
+  description: string;
+  unit: string;
+  price: number;
+  stock_quantity: number | null;
+  availability: string;
+  coverage_areas: string[];
+  image_reference: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type VendorService = {
+  id: string;
+  vendor_id: string;
+  title: string;
+  category: string;
+  description: string;
+  pricing_model: string;
+  price: number | null;
+  unit: string;
+  availability: string;
+  coverage_areas: string[];
+  image_reference: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type VendorDashboard = {
+  profile: VendorProfile;
+  active_products: number;
+  active_services: number;
+  pending_rfqs: number | null;
+  quotations_submitted: number | null;
+  orders_received: number | null;
+  service_bookings: number | null;
+  recent_activity: { type: string; label: string; item_name: string; created_at: string }[];
+};
