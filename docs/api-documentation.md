@@ -150,3 +150,14 @@ Both return a stub result. Example:
 ```
 
 `connected` is true only when `LLM_ENABLED=true` and `OPENAI_API_KEY` is set. Chat is not implemented without a model.
+
+## Vendor workspace
+
+All vendor endpoints require a JWT for a user with role `vendor`. The vendor owner ID is derived from the token. Profiles are initialized on first read with pending approval; approval fields are read-only to vendors. Listing creation defaults to draft/inactive, and setting a listing active requires `approval_status=approved`.
+
+- `GET /api/vendor/dashboard` returns the vendor profile, active product/service counts and recent listing activity. RFQ, quotation, order and booking counts are `null` until Member 3's shared transaction APIs are integrated.
+- `GET /api/vendor/profile` and `PATCH /api/vendor/profile` read or update the caller's profile. Profile updates accept business/contact/address/coverage/categories and URL references for verification documents.
+- `GET /api/vendor/products?search=&category=` lists the caller's products. `POST /api/vendor/products`, `PATCH /api/vendor/products/{id}`, and `DELETE /api/vendor/products/{id}` implement vendor-owned product CRUD.
+- `GET /api/vendor/services?search=&category=` lists the caller's services. `POST /api/vendor/services`, `PATCH /api/vendor/services/{id}`, and `DELETE /api/vendor/services/{id}` implement vendor-owned service CRUD.
+
+Run `alembic upgrade head` from `Backend/` to create the vendor profile and listing tables. For SQLite local development, existing app startup calls `Base.metadata.create_all`; migration use is preferred for deployed databases.

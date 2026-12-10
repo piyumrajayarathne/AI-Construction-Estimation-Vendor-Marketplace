@@ -1,35 +1,135 @@
-import { ComingLater } from "../components/ComingLater";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Activity, BriefcaseBusiness, Building2, ClipboardList, FileText, Package, Plus, Search, ShieldCheck, ShoppingBag, Wrench } from "lucide-react";
+import { Button } from "../components/Button";
+import { EmptyState } from "../components/EmptyState";
+import { ErrorAlert } from "../components/ErrorAlert";
+import { Field, SelectInput, TextArea, TextInput } from "../components/Field";
+import { LoadingState } from "../components/LoadingState";
+import { PageHeader } from "../components/PageHeader";
+import { StatusBadge } from "../components/StatusBadge";
 import { useAuth } from "../hooks/useAuth";
+import { deleteVendorProduct, deleteVendorService, getVendorDashboard, getVendorProducts, getVendorServices, saveVendorProduct, saveVendorService, updateVendorProfile, type ProductPayload, type ServicePayload } from "../services/vendor";
+import type { VendorProduct, VendorService } from "../types";
+
+type Section = "overview" | "profile" | "products" | "services" | "rfqs" | "quotations" | "orders" | "bookings";
+const SECTIONS: { id: Section; label: string; icon: typeof Activity }[] = [
+  { id: "overview", label: "Overview", icon: Activity }, { id: "profile", label: "Business profile", icon: Building2 },
+  { id: "products", label: "Products", icon: Package }, { id: "services", label: "Services", icon: Wrench },
+  { id: "rfqs", label: "RFQ inbox", icon: ClipboardList }, { id: "quotations", label: "Quotations", icon: FileText },
+  { id: "orders", label: "Orders", icon: ShoppingBag }, { id: "bookings", label: "Bookings", icon: BriefcaseBusiness },
+];
+const categoryLabels: Record<string, string> = { bricks: "Bricks", concrete_blocks: "Concrete blocks", cement: "Cement", sand: "Sand", masonry_tools: "Masonry tools", other: "Other" };
+const serviceLabels: Record<string, string> = { brick_laying: "Brick laying", block_laying: "Block laying", wall_construction: "Wall construction", masonry_repair: "Masonry repair", other: "Other" };
+const inputClass = "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-sm text-ink shadow-sm outline-none focus:border-secondary focus:ring-4 focus:ring-secondary/15";
+const cardClass = "rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6";
 
 export function VendorHomePage() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [section, setSection] = useState<Section>("overview");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [editing, setEditing] = useState<VendorProduct | VendorService | null>(null);
+  const [creating, setCreating] = useState(false);
+  const dashboard = useQuery({ queryKey: ["vendor", "dashboard"], queryFn: getVendorDashboard });
+  const profile = dashboard.data?.profile;
+  const products = useQuery({ queryKey: ["vendor", "products", search, category], queryFn: () => getVendorProducts(search, category), enabled: section === "products" });
+  const services = useQuery({ queryKey: ["vendor", "services", search, category], queryFn: () => getVendorServices(search, category), enabled: section === "services" });
+  const refresh = async () => { await queryClient.invalidateQueries({ queryKey: ["vendor"] }); };
+  const profileMutation = useMutation({ mutationFn: updateVendorProfile, onSuccess: refresh });
+  const productMutation = useMutation({ mutationFn: ({ payload, id }: { payload: Partial<ProductPayload>; id?: string }) => saveVendorProduct(payload, id), onSuccess: async () => { setEditing(null); setCreating(false); await refresh(); } });
+  const productDelete = useMutation({ mutationFn: deleteVendorProduct, onSuccess: refresh });
+  const serviceMutation = useMutation({ mutationFn: ({ payload, id }: { payload: Partial<ServicePayload>; id?: string }) => saveVendorService(payload, id), onSuccess: async () => { setEditing(null); setCreating(false); await refresh(); } });
+  const serviceDelete = useMutation({ mutationFn: deleteVendorService, onSuccess: refresh });
+  const isVendor = user?.role === "vendor";
 
-  return (
-    <ComingLater
-      area="vendor"
-      title="Vendor workspace"
-      description="Your vendor account can sign in. Catalogue, RFQ, and quotation tools are coming later and are not wired."
-      items={[
-        "Vendor catalog and capacity",
-        "RFQ inbox and quotations",
-        "Matching against estimated line items",
-      ]}
-      extra={
-        <dl className="mt-5 space-y-2 border-t border-area-vendor/20 pt-4 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">Name</dt>
-            <dd className="font-medium text-ink">{user?.full_name ?? "-"}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">Email</dt>
-            <dd className="font-medium text-ink">{user?.email ?? "—"}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">Role</dt>
-            <dd className="font-medium text-ink">{user?.role ?? "—"}</dd>
-          </div>
-        </dl>
-      }
-    />
-  );
+  if (!isVendor) return <ErrorAlert title="Vendor access required" message="This workspace is only available to vendor accounts." />;
+  if (dashboard.isLoading) return <LoadingState label="Loading vendor workspace…" />;
+  if (dashboard.isError || !dashboard.data) return <ErrorAlert title="Vendor workspace unavailable" message="We could not load your business data. Check the API connection and try again." onRetry={() => void dashboard.refetch()} />;
+
+  const data = dashboard.data;
+  const title = profile?.business_name || user?.full_name || "Your business";
+  const tabs = <nav aria-label="Vendor workspace sections" className="mb-6 flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white p-1.5 shadow-sm">{SECTIONS.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => { setSection(id); setCreating(false); setEditing(null); setSearch(""); }} className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${section === id ? "bg-secondary text-white shadow-sm" : "text-muted hover:bg-soft hover:text-ink"}`}><Icon className="h-4 w-4" />{label}</button>)}</nav>;
+
+  return <>
+    <PageHeader eyebrow="Vendor workspace" title={section === "overview" ? `Welcome, ${title}` : SECTIONS.find((item) => item.id === section)?.label ?? "Vendor workspace"} description="Manage your business presence and masonry listings in AURABUILD." actions={<Button variant="secondary" onClick={() => void dashboard.refetch()}><Activity className="h-4 w-4" />Refresh</Button>} />
+    {tabs}
+    {section === "overview" && <Overview data={data} title={title} onSection={setSection} />}
+    {section === "profile" && profile && <ProfileForm profile={profile} email={user?.email ?? ""} pending={profileMutation.isPending} saved={profileMutation.isSuccess} error={profileMutation.error} onChange={profileMutation.reset} onSave={(payload) => profileMutation.mutate(payload)} />}
+    {section === "products" && <ListingSection title="Product catalogue" description="Manage masonry materials and the prices your business provides." icon={<Package className="h-5 w-5" />} loading={products.isLoading} error={products.error} records={products.data ?? []} search={search} setSearch={setSearch} category={category} setCategory={setCategory} creating={creating} editing={editing} onCreate={() => { setCreating(true); setEditing(null); }} onEdit={(record) => { setCreating(false); setEditing(record); }} onCancel={() => { setCreating(false); setEditing(null); }} onDelete={(id) => productDelete.mutate(id)} saving={productMutation.isPending || productDelete.isPending} saveError={productMutation.error || productDelete.error} onSave={(payload, id) => productMutation.mutate({ payload: payload as Partial<ProductPayload>, id })} approved={profile?.approval_status === "approved"} />}
+    {section === "services" && <ListingSection title="Service listings" description="Describe your masonry services, pricing model, and coverage." icon={<Wrench className="h-5 w-5" />} loading={services.isLoading} error={services.error} records={services.data ?? []} search={search} setSearch={setSearch} category={category} setCategory={setCategory} creating={creating} editing={editing} onCreate={() => { setCreating(true); setEditing(null); }} onEdit={(record) => { setCreating(false); setEditing(record); }} onCancel={() => { setCreating(false); setEditing(null); }} onDelete={(id) => serviceDelete.mutate(id)} saving={serviceMutation.isPending || serviceDelete.isPending} saveError={serviceMutation.error || serviceDelete.error} onSave={(payload, id) => serviceMutation.mutate({ payload: payload as Partial<ServicePayload>, id })} approved={profile?.approval_status === "approved"} services />}
+    {["rfqs", "quotations", "orders", "bookings"].includes(section) && <DependencyState section={section} />}
+  </>;
+}
+
+function Overview({ data, title, onSection }: { data: NonNullable<ReturnType<typeof getVendorDashboard> extends Promise<infer T> ? T : never>; title: string; onSection: (section: Section) => void }) {
+  const cards = [
+    { label: "Active products", value: data.active_products, icon: Package, section: "products" as Section },
+    { label: "Active services", value: data.active_services, icon: Wrench, section: "services" as Section },
+    { label: "Pending RFQs", value: data.pending_rfqs, icon: ClipboardList, section: "rfqs" as Section },
+    { label: "Quotations", value: data.quotations_submitted, icon: FileText, section: "quotations" as Section },
+    { label: "Orders received", value: data.orders_received, icon: ShoppingBag, section: "orders" as Section },
+    { label: "Service bookings", value: data.service_bookings, icon: BriefcaseBusiness, section: "bookings" as Section },
+  ];
+  const status = data.profile.approval_status;
+  const statusTone = status === "approved" ? "border-success/20 bg-[#E8F5EE] text-success" : status === "rejected" || status === "suspended" ? "border-danger/20 bg-[#FBE9E9] text-danger" : "border-warning/25 bg-[#FFF3CD] text-warning-text";
+  return <div className="space-y-6">
+    <section className="overflow-hidden rounded-3xl border border-secondary/15 bg-gradient-to-br from-[#3F5255] via-[#516163] to-[#74624D] p-6 text-white shadow-card sm:p-8"><div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">Business workspace</p><h2 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">{title}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/75">Your AURABUILD vendor profile and masonry catalogue.</p></div><div className={`inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold ${statusTone}`}><ShieldCheck className="h-4 w-4" />{status.replaceAll("_", " ")}</div></div></section>
+    {status !== "approved" && <div className="rounded-2xl border border-warning/25 bg-[#FFF8E6] px-4 py-3 text-sm leading-6 text-warning-text">Your profile is {status}. Member 1’s admin workflow manages approval. You can prepare drafts while you wait; publishing and transactions stay unavailable.</div>}
+    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{cards.map(({ label, value, icon: Icon, section }) => <button type="button" key={label} onClick={() => onSection(section)} className="rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:border-secondary/25 sm:p-5"><div className="flex items-center justify-between"><span className="text-sm font-medium text-muted">{label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-soft text-secondary"><Icon className="h-4 w-4" /></span></div><p className="mt-4 font-display text-2xl font-semibold text-ink">{value ?? "—"}</p><p className="mt-1 text-xs text-subtle">{value === null ? "Shared transaction API not connected" : "From your vendor catalogue"}</p></button>)}</section>
+    <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]"><section className={cardClass}><div className="flex items-center justify-between gap-3"><div><h2 className="type-card-title">Recent listing activity</h2><p className="mt-1 text-sm text-muted">Updates from your active catalogue.</p></div><Activity className="h-5 w-5 text-area-vendor" /></div>{data.recent_activity.length ? <ul className="mt-4 divide-y divide-line">{data.recent_activity.map((event, i) => <li key={`${event.type}-${event.item_name}-${i}`} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold text-ink">{event.item_name}</p><p className="mt-0.5 text-xs text-muted">{event.label}</p></div><time className="shrink-0 text-xs text-subtle">{new Date(event.created_at).toLocaleDateString()}</time></li>)}</ul> : <div className="mt-4 rounded-xl bg-soft p-5 text-center text-sm text-muted">No active listing activity yet. Add a product or service to get started.</div>}</section>
+      <section className={cardClass}><h2 className="type-card-title">Quick actions</h2><p className="mt-1 text-sm text-muted">Keep your vendor workspace up to date.</p><div className="mt-4 grid gap-2"><Button variant="secondary" className="justify-start" onClick={() => onSection("products")}><Plus className="h-4 w-4" />Add product</Button><Button variant="secondary" className="justify-start" onClick={() => onSection("services")}><Plus className="h-4 w-4" />Add service</Button><Button variant="ghost" className="justify-start" onClick={() => onSection("rfqs")}><ClipboardList className="h-4 w-4" />View RFQ inbox</Button></div></section></div>
+  </div>;
+}
+
+function ProfileForm({ profile, email, pending, saved, error, onChange, onSave }: { profile: NonNullable<ReturnType<typeof getVendorDashboard> extends Promise<infer T> ? T : never>["profile"]; email: string; pending: boolean; saved: boolean; error: unknown; onChange: () => void; onSave: (payload: Record<string, unknown>) => void }) {
+  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); onSave({ business_name: form.get("business_name"), contact_person: form.get("contact_person"), phone: form.get("phone"), business_address: form.get("business_address"), business_type: form.get("business_type"), description: form.get("description"), coverage_areas: String(form.get("coverage_areas") || "").split(",").map((part) => part.trim()).filter(Boolean), categories: String(form.get("categories") || "").split(",").map((part) => part.trim()).filter(Boolean), verification_documents: String(form.get("verification_documents") || "").split(/\r?\n/).map((part) => part.trim()).filter(Boolean) }); }
+  return <section className={cardClass}><div className="mb-5"><h2 className="type-card-title">Business profile</h2><p className="mt-1 text-sm text-muted">Keep contact and verification details current. Admin approval status is read-only.</p></div>{error ? <div className="mb-4"><ErrorAlert title="Profile could not be saved" message={error instanceof Error ? error.message : "Please check the entered details."} /></div> : null}<form onSubmit={submit} onChange={onChange} className="grid gap-4 sm:grid-cols-2">
+    <Field label="Business name" htmlFor="business_name"><TextInput required minLength={1} name="business_name" id="business_name" defaultValue={profile.business_name} placeholder="Business name" /></Field><Field label="Contact person" htmlFor="contact_person"><TextInput required name="contact_person" id="contact_person" defaultValue={profile.contact_person} /></Field>
+    <Field label="Business email" htmlFor="business_email" hint="Managed by your sign-in account"><TextInput id="business_email" value={email} readOnly /></Field><Field label="Phone number" htmlFor="phone"><TextInput name="phone" id="phone" maxLength={40} defaultValue={profile.phone} placeholder="+94…" /></Field>
+    <Field label="Business type" htmlFor="business_type"><SelectInput name="business_type" id="business_type" defaultValue={profile.business_type}><option value="supplier">Supplier</option><option value="contractor">Contractor</option><option value="manufacturer">Manufacturer</option><option value="mixed">Mixed</option></SelectInput></Field>
+    <Field label="Service coverage areas" htmlFor="coverage_areas" hint="Separate locations with commas"><TextInput name="coverage_areas" id="coverage_areas" defaultValue={profile.coverage_areas.join(", ")} placeholder="Colombo, Gampaha" /></Field>
+    <div className="sm:col-span-2"><Field label="Business address" htmlFor="business_address"><TextArea name="business_address" id="business_address" rows={2} defaultValue={profile.business_address} /></Field></div>
+    <div className="sm:col-span-2"><Field label="Business description" htmlFor="description"><TextArea name="description" id="description" maxLength={5000} rows={4} defaultValue={profile.description} placeholder="Describe your materials, capabilities, and experience." /></Field></div>
+    <Field label="Masonry categories" htmlFor="categories" hint="Separate categories with commas"><TextInput name="categories" id="categories" defaultValue={profile.categories.join(", ")} placeholder="Bricks, block laying" /></Field>
+    <Field label="Verification document references" htmlFor="verification_documents" hint="Paste secure document URLs, one per line"><TextArea name="verification_documents" id="verification_documents" rows={3} defaultValue={profile.verification_documents.join("\n")} placeholder="https://…" /></Field>
+    <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4"><div><p className="text-xs text-muted">Approval status</p><div className="mt-1"><StatusBadge value={profile.approval_status} kind="verification" /></div></div><div className="flex items-center gap-3">{saved && !error && <span role="status" className="text-sm font-medium text-success">Profile saved</span>}<Button type="submit" loading={pending}>Save profile</Button></div></div>
+  </form></section>;
+}
+
+function ListingSection({ title, description, icon, loading, error, records, search, setSearch, category, setCategory, creating, editing, onCreate, onEdit, onCancel, onDelete, saving, saveError, onSave, approved, services = false }: { title: string; description: string; icon: ReactNode; loading: boolean; error: unknown; records: (VendorProduct | VendorService)[]; search: string; setSearch: (v: string) => void; category: string; setCategory: (v: string) => void; creating: boolean; editing: VendorProduct | VendorService | null; onCreate: () => void; onEdit: (r: VendorProduct | VendorService) => void; onCancel: () => void; onDelete: (id: string) => void; saving: boolean; saveError: unknown; onSave: (payload: Record<string, unknown>, id?: string) => void; approved: boolean; services?: boolean }) {
+  const formOpen = creating || Boolean(editing);
+  const initial = editing as VendorProduct & VendorService | null;
+  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const f = new FormData(event.currentTarget); const areas = String(f.get("coverage_areas") || "").split(",").map((item) => item.trim()).filter(Boolean); const common = { description: String(f.get("description") || ""), availability: String(f.get("availability")), coverage_areas: areas, image_reference: String(f.get("image_reference") || "") || null, is_active: f.get("is_active") === "on" };
+    if (services) onSave({ ...common, title: String(f.get("name")), category: String(f.get("category")), pricing_model: String(f.get("pricing_model")), price: f.get("price") === "" ? null : Number(f.get("price")), unit: String(f.get("unit") || "") }, editing?.id);
+    else onSave({ ...common, name: String(f.get("name")), category: String(f.get("category")), unit: String(f.get("unit")), price: Number(f.get("price")), stock_quantity: f.get("stock_quantity") === "" ? null : Number(f.get("stock_quantity")) }, editing?.id);
+  }
+  return <div className="space-y-5"><section className={cardClass}><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F1ECE3] text-area-vendor">{icon}</span><div><h2 className="type-card-title">{title}</h2><p className="mt-1 text-sm text-muted">{description}</p></div></div><Button onClick={onCreate}><Plus className="h-4 w-4" />Add {services ? "service" : "product"}</Button></div>
+    {!approved && <p className="mt-4 rounded-xl border border-warning/25 bg-[#FFF8E6] px-3 py-2.5 text-sm text-warning-text">Your approval is pending. You can save draft listings, but cannot publish active listings yet.</p>}
+    <div className="mt-5 grid gap-2 sm:grid-cols-[1fr_220px]"><div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" /><input value={search} onChange={(event) => setSearch(event.target.value)} className={`${inputClass} pl-9`} placeholder={`Search ${services ? "services" : "products"}`} aria-label={`Search ${services ? "services" : "products"}`} /></div><SelectInput value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category"><option value="">All categories</option>{Object.entries(services ? serviceLabels : categoryLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</SelectInput></div>
+    </section>
+    {error ? <ErrorAlert title="Listings could not be loaded" message={error instanceof Error ? error.message : "Check the API connection and try again."} /> : null}
+    {formOpen && <section className={cardClass}><div className="mb-4 flex items-start justify-between"><div><h3 className="type-card-title">{editing ? "Edit listing" : `New ${services ? "service" : "product"}`}</h3><p className="mt-1 text-sm text-muted">Enter details supplied by your business.</p></div><button className="text-sm font-semibold text-muted hover:text-ink" type="button" onClick={onCancel}>Cancel</button></div>{saveError ? <div className="mb-4"><ErrorAlert title="Listing could not be saved" message={saveError instanceof Error ? saveError.message : "Please verify the listing details and approval status."} /></div> : null}<form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <Field label={services ? "Service title" : "Product name"} htmlFor="listing-name"><TextInput required name="name" id="listing-name" defaultValue={services ? (initial?.title ?? "") : (initial?.name ?? "")} /></Field>
+      <Field label="Category" htmlFor="listing-category"><SelectInput required name="category" id="listing-category" defaultValue={initial?.category ?? ""}><option value="" disabled>Select category</option>{Object.entries(services ? serviceLabels : categoryLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</SelectInput></Field>
+      {!services && <Field label="Unit of measurement" htmlFor="listing-unit"><TextInput required name="unit" id="listing-unit" defaultValue={initial?.unit ?? ""} placeholder="bag, piece, m³" /></Field>}
+      {services && <Field label="Pricing model" htmlFor="pricing-model"><SelectInput name="pricing_model" id="pricing-model" defaultValue={initial?.pricing_model ?? "quote"}><option value="quote">Request a quote</option><option value="fixed">Fixed price</option><option value="per_unit">Per unit</option></SelectInput></Field>}
+      <Field label={services ? "Price (optional)" : "Vendor price"} htmlFor="listing-price" hint={services ? "Leave blank for quote-based pricing." : "Enter the price set by your business."}><TextInput name="price" id="listing-price" type="number" min="0" step="0.01" required={!services} defaultValue={initial?.price ?? ""} /></Field>
+      {!services && <Field label="Stock quantity (optional)" htmlFor="stock-quantity"><TextInput name="stock_quantity" id="stock-quantity" type="number" min="0" step="1" defaultValue={initial?.stock_quantity ?? ""} /></Field>}
+      {services && <Field label="Unit of service" htmlFor="service-unit"><TextInput name="unit" id="service-unit" defaultValue={initial?.unit ?? ""} placeholder="m², day, project" /></Field>}
+      <Field label="Availability" htmlFor="listing-availability"><SelectInput name="availability" id="listing-availability" defaultValue={initial?.availability ?? "available"}><option value="available">Available</option><option value="limited">Limited</option><option value="on_request">On request</option><option value="unavailable">Unavailable</option></SelectInput></Field>
+      <Field label="Coverage areas" htmlFor="listing-areas" hint="Separate locations with commas"><TextInput name="coverage_areas" id="listing-areas" defaultValue={initial?.coverage_areas.join(", ") ?? ""} /></Field>
+      <Field label="Image or document URL (optional)" htmlFor="listing-image"><TextInput name="image_reference" id="listing-image" type="url" defaultValue={initial?.image_reference ?? ""} /></Field>
+      <div className="sm:col-span-2"><Field label="Description" htmlFor="listing-description"><TextArea name="description" id="listing-description" rows={3} maxLength={5000} defaultValue={initial?.description ?? ""} /></Field></div>
+      <label className="inline-flex items-center gap-2 text-sm font-medium text-ink sm:col-span-2"><input type="checkbox" name="is_active" defaultChecked={initial?.is_active ?? false} disabled={!approved} className="h-4 w-4 rounded border-line accent-[#3f5255]" />Publish as active {approved ? "" : "(available after approval)"}</label>
+      <div className="flex gap-2 sm:col-span-2"><Button type="submit" loading={saving}>{editing ? "Save changes" : "Create draft"}</Button><Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button></div>
+    </form></section>}
+    {loading ? <LoadingState label={`Loading ${services ? "services" : "products"}…`} /> : records.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{records.map((record) => { const name = services ? (record as VendorService).title : (record as VendorProduct).name; const detail = services ? (record as VendorService).unit || (record as VendorService).pricing_model : `${(record as VendorProduct).unit}${(record as VendorProduct).stock_quantity == null ? "" : ` · ${(record as VendorProduct).stock_quantity} in stock`}`; return <article key={record.id} className={`${cardClass} flex flex-col`}><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="truncate font-display text-lg font-semibold text-ink">{name}</h3><p className="mt-1 text-xs font-semibold uppercase tracking-wide text-area-vendor">{(services ? serviceLabels : categoryLabels)[record.category] ?? record.category}</p></div><StatusBadge value={record.is_active ? "active" : "draft"} /></div><p className="mt-3 line-clamp-3 min-h-[4rem] text-sm leading-6 text-muted">{record.description || "No description provided."}</p><div className="mt-4 flex items-baseline justify-between border-t border-line pt-3"><span className="font-display text-lg font-semibold text-ink">{record.price == null ? "Quote" : Number(record.price).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span><span className="text-xs text-muted">{detail}</span></div><p className="mt-2 text-xs text-muted">{record.coverage_areas.length ? record.coverage_areas.join(", ") : "Coverage not specified"}</p><div className="mt-auto flex gap-2 pt-4"><Button size="sm" variant="secondary" className="flex-1" onClick={() => onEdit(record)}>Edit</Button><Button size="sm" variant="danger" className="flex-1" loading={saving} onClick={() => { if (window.confirm(`Delete “${name}”?`)) onDelete(record.id); }}>Delete</Button></div></article>; })}</div> : !formOpen && <EmptyState title={`No ${services ? "services" : "products"} yet`} description={`Add your first ${services ? "service" : "product"} to manage it in your vendor catalogue.`} action={<Button onClick={onCreate}><Plus className="h-4 w-4" />Add {services ? "service" : "product"}</Button>} />}
+  </div>;
+}
+
+function DependencyState({ section }: { section: Section }) {
+  const label = section === "rfqs" ? "RFQ inbox" : section === "quotations" ? "Quotations" : section === "orders" ? "Vendor orders" : "Service bookings";
+  return <EmptyState icon={<ClipboardList className="h-5 w-5" />} title={`${label} API not connected`} description="This workspace is ready for the shared RFQ and transaction APIs owned by Member 3. No sample requests, quotations, orders, or bookings are shown." />;
 }
