@@ -8,6 +8,7 @@ Runs in the background after an upload (or a reprocess):
 
 Steps: find the stored file -> parse it -> chunk it -> replace the old
 chunks -> save a summary in parse_metadata -> write to the activity log.
+Existing BOQs and specifications then go on to masonry extraction (Sprint 2).
 """
 
 import logging
@@ -20,11 +21,12 @@ from app.models.project import Project
 from app.modules.documents.chunker import chunk_pages
 from app.modules.documents.parser import ParsedPdf, PdfParseError, parse_pdf
 from app.modules.documents.storage import resolve_key
+from app.modules.masonry.service import MASONRY_SOURCE_KINDS, extract_for_document
 from app.modules.projects.service import log_activity
 
 logger = logging.getLogger(__name__)
 
-PARSER_NAME = "pymupdf-v2"  # change this if the parser changes, so we know which version read a document
+PARSER_NAME = "pymupdf-v3"  # change this if the parser changes, so we know which version read a document
 
 
 def _missing_data_notes(parsed: ParsedPdf) -> list[str]:
@@ -71,6 +73,23 @@ def _mark_failed(db: Session, document: Document, user_message: str, detail: str
     log_activity(db, document.project_id, "document.failed", f"Failed to process {document.file_name}: {user_message}")
     db.commit()
     logger.warning("Document %s failed: %s", document.id, detail)
+
+
+def _extract_masonry(db: Session, document: Document, parsed: ParsedPdf) -> None:
+    """
+    Existing BOQs and specs go straight on to masonry extraction, so their lines
+    appear in the verification queue without an extra click. This runs after the
+    document is saved as processed: if it fails, the document stays processed and
+    the user can still run extraction from the Verification tab.
+    """
+    if document.document_kind not in MASONRY_SOURCE_KINDS:
+        return
+    try:
+        extract_for_document(db, document, parsed)
+        db.commit()
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        logger.exception("Masonry extraction failed for document %s", document.id)
 
 
 def process_document(db: Session, document_id: str) -> None:
@@ -121,6 +140,7 @@ def process_document(db: Session, document_id: str) -> None:
             f"Processed {document.file_name} ({parsed.page_count} pages, {len(chunks)} chunks)",
         )
         db.commit()
+        _extract_masonry(db, document, parsed)
 
     except PdfParseError as exc:
         # problem with the file itself (password, damaged...). The message is already user friendly.

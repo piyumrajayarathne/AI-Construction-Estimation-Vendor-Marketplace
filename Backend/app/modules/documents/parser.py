@@ -66,8 +66,10 @@ def _table_to_text(table) -> str:
     """Turn one detected table into lines like 'Item | Description | Unit | Qty'."""
     lines = []
     for row in table.extract():
-        cells = [" ".join(str(cell).split()) for cell in row if cell not in (None, "")]
-        if cells:
+        # keep empty cells as "" - dropping them shifts the columns, so a BOQ row
+        # with a blank quantity would show its rate under "Qty"
+        cells = [" ".join(str(cell).split()) if cell is not None else "" for cell in row]
+        if any(cells):
             lines.append(" | ".join(cells))
     return "\n".join(lines)
 
