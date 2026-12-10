@@ -25,3 +25,7 @@ pytest
 ```
 
 Uploads are stored under `UPLOAD_DIR` using opaque keys. API responses never include server filesystem paths. Existing BOQs are stored as input documents. The masonry estimation stub returns `pending` / `unavailable` with empty lines.
+
+## Vendor workspace
+
+Vendor profile and masonry product/service APIs are documented in `../docs/api-documentation.md`. Apply schema updates with `alembic upgrade head`. Approval remains an admin-owned integration: profiles start pending and vendor APIs cannot approve accounts. RFQ, quotation, order, and booking lifecycles depend on Member 3 shared transaction APIs and are not represented by duplicate vendor models.
