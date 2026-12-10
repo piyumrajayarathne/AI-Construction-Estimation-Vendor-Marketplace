@@ -4,15 +4,16 @@ import { Button } from "../components/Button";
 import { ErrorAlert } from "../components/ErrorAlert";
 import { Field, TextInput } from "../components/Field";
 import { useAuth } from "../hooks/useAuth";
+import { marketReturn } from "../services/marketplace";
 import { getErrorMessage } from "../utils/errors";
 
 export function LoginPage() {
   const { loginUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from =
-    (location.state as { from?: { pathname?: string } } | null)?.from
-      ?.pathname ?? "/dashboard";
+  const checkout = marketReturn(location.search);
+  const previous = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  const from = checkout ?? (previous && /^\/(?!\/)[\w/%.-]+$/.test(previous) ? previous : "/dashboard");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,7 +41,8 @@ export function LoginPage() {
       </p>
       <h1 className="mt-2 text-[30px] leading-tight font-semibold tracking-tight text-ink">Welcome back</h1>
       <p className="mt-1 text-sm text-muted">
-        Use your AURABUILD account to open the construction workspace.
+        {checkout ? "Sign in with a customer account to review your marketplace request."
+          : "Use your AURABUILD account to open the construction workspace."}
       </p>
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
         {error ? <ErrorAlert title="Sign-in failed" message={error} /> : null}
@@ -72,7 +74,7 @@ export function LoginPage() {
       </form>
       <p className="mt-5 text-center text-sm text-muted">
         Need an account?{" "}
-        <Link className="font-medium text-secondary hover:underline" to="/register">
+        <Link className="font-medium text-secondary hover:underline" to={checkout ? `/register?${new URLSearchParams({ returnTo: checkout })}` : "/register"}>
           Register
         </Link>
       </p>
