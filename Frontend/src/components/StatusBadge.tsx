@@ -23,6 +23,14 @@ const VERIFY_STYLES: Record<string, Tone> = {
   unverified: { badge: "border-line bg-[#ECEBE6] text-muted", dot: "bg-neutral" },
   needs_review: { badge: "border-[#E9D8A2] bg-[#FFF3CD] text-warning-text", dot: "bg-warning" },
   verified: { badge: "border-[#CFE6D6] bg-[#E8F5EE] text-success", dot: "bg-success" },
+  rejected: { badge: "border-[#F1C0C0] bg-[#FBE9E9] text-danger", dot: "bg-danger" },
+};
+
+const ESTIMATION_STYLES: Record<string, Tone> = {
+  unavailable: { badge: "border-line bg-[#ECEBE6] text-muted", dot: "bg-neutral" },
+  pending: { badge: "border-[#E9D8A2] bg-[#FFF3CD] text-warning-text", dot: "bg-warning" },
+  partial: { badge: "border-[#E9D8A2] bg-[#FFF3CD] text-warning-text", dot: "bg-warning" },
+  ready: { badge: "border-[#CFE6D6] bg-[#E8F5EE] text-success", dot: "bg-success" },
 };
 
 const UNKNOWN: Tone = {
@@ -32,7 +40,7 @@ const UNKNOWN: Tone = {
 
 type StatusBadgeProps = {
   value?: string | null;
-  kind?: "project" | "document" | "verification";
+  kind?: "project" | "document" | "verification" | "estimation";
   className?: string;
 };
 
@@ -42,7 +50,9 @@ export function StatusBadge({ value, kind = "project", className }: StatusBadgeP
     ? DOCUMENT_STYLES
     : kind === "verification"
       ? VERIFY_STYLES
-      : PROJECT_STYLES;
+      : kind === "estimation"
+        ? ESTIMATION_STYLES
+        : PROJECT_STYLES;
   const tone = palette[key] ?? UNKNOWN;
   const isActive = (kind === "document" && key === "processing") || (kind === "project" && key === "analyzing");
 

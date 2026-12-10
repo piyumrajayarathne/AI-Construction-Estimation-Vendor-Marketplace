@@ -8,6 +8,7 @@ type ProjectTabsProps = {
 const TABS = [
   { suffix: "", label: "Overview", end: true },
   { suffix: "/documents", label: "Documents", end: false },
+  { suffix: "/verification", label: "Verification", end: false },
   { suffix: "/activity", label: "Activity", end: false },
   { suffix: "/estimation", label: "Estimation", end: false },
   { suffix: "/edit", label: "Edit", end: false },

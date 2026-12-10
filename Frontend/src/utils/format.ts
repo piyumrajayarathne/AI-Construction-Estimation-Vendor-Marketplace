@@ -104,3 +104,38 @@ export function documentKindLabel(kind?: string | null): string {
       return kind ? titleCase(kind) : "PDF";
   }
 }
+
+// Sprint 2 - masonry review and estimation
+
+export function formatDecimal(value?: string | number | null, digits = 3): string {
+  if (value == null || value === "") return "—";
+  const num = Number(value);
+  if (Number.isNaN(num)) return String(value);
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(num);
+}
+
+export function formatMoney(value?: string | number | null, currency = "LKR"): string {
+  if (value == null || value === "") return "—";
+  const num = Number(value);
+  if (Number.isNaN(num)) return String(value);
+  const amount = new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
+  return `${currency} ${amount}`;
+}
+
+const ISSUE_LABELS: Record<string, string> = {
+  missing_quantity: "Quantity missing",
+  invalid_quantity: "Quantity unreadable",
+  missing_unit: "Unit missing",
+  unknown_unit: "Unit not recognised",
+  missing_rate: "No rate",
+  invalid_rate: "Rate unreadable",
+  thickness_not_stated: "Wall thickness not stated",
+  specification_only: "Specification (no quantity)",
+};
+
+export function issueLabel(code: string): string {
+  return ISSUE_LABELS[code] ?? titleCase(code);
+}
