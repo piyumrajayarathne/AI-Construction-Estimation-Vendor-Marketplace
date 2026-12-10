@@ -57,7 +57,9 @@ Multipart field name is `file`. Optional `document_kind`: `drawing` | `specifica
 
 ### Placeholders
 
-Marketplace, vendor catalogue, and admin consoles are frontend-only foundations labeled coming later. They do not call live trading APIs.
+Vendor profiles, vendor-owned product and service drafts, approval-gated publishing, and vendor catalogue summaries are backed by the `/api/vendor` API. Public marketplace discovery and shared RFQ, quotation, order, and booking lifecycle APIs remain Member 3 integration dependencies. Vendor endpoints derive the vendor identity from the authenticated JWT user; clients cannot supply a vendor ID.
+
+Vendor approval is pending by default. Member 1's admin workflow owns approval and suspension; vendor profile writes cannot change `approval_status`. Until that workflow exists, publishing active listings remains blocked and vendors can maintain inactive drafts.
 
 ## Deployment
 
