@@ -6,11 +6,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import engine
-from app.models import activity, document, estimation, project, user  # noqa: F401
+from app.models import activity, document, estimation, masonry, project, user  # noqa: F401
 from app.modules.ai.router import router as ai_router
 from app.modules.auth.router import router as auth_router
 from app.modules.documents.router import router as documents_router
 from app.modules.estimation.router import router as estimation_router
+from app.modules.masonry.router import router as masonry_router
 from app.modules.projects.router import router as projects_router
 
 
@@ -41,6 +42,7 @@ app.include_router(auth_router)
 app.include_router(projects_router)
 app.include_router(documents_router)
 app.include_router(estimation_router)
+app.include_router(masonry_router)
 app.include_router(ai_router)
 
 

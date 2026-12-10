@@ -115,27 +115,74 @@ Status lifecycle: `pending` → `processing` → `processed` | `failed`.
 
 Embeddings are not generated in this slice.
 
-## Estimation
+## Masonry verification
 
-### `GET /api/projects/{id}/estimation`
+All endpoints require the project owner's token; other users get `404`. Decimals are returned as strings.
+
+### `POST /api/projects/{id}/masonry/extract`
+
+Reads masonry lines from every processed `existing_boq` and `specification` document. Items already reviewed are kept; only unreviewed ones are replaced.
+
+```json
+{ "added": 4, "documents_read": 1, "skipped": [] }
+```
+
+### `GET /api/projects/{id}/masonry/items?status=needs_review`
+
+`status` is optional: `needs_review` (the verification queue), `verified` or `rejected`.
+
+```json
+[{
+  "id": "…", "document_name": "boq.pdf", "page_number": 1, "item_code": "1",
+  "source_kind": "existing_boq", "source_text": "1 | 230mm brick wall | m2 | 120 | 2500.00",
+  "description": "230mm brick wall", "category": "brickwork", "attributes": {"thickness_mm": 230},
+  "quantity_raw": "120", "unit_raw": "m2", "quantity": "120.000", "unit": "m2",
+  "rate": "2500.00", "rate_source": "Existing BOQ: boq.pdf, page 1",
+  "issues": [], "status": "needs_review", "original": {"quantity": "120.000", "…": "…"}
+}]
+```
+
+Issue codes: `missing_quantity`, `invalid_quantity`, `missing_unit`, `unknown_unit`, `missing_rate`, `invalid_rate`, `thickness_not_stated`, `specification_only`.
+
+### `GET /api/projects/{id}/masonry/items/{item_id}`
+
+The item plus `decisions` (its full review history).
+
+### `POST /api/projects/{id}/masonry/items/{item_id}/review`
+
+```json
+{ "action": "correct", "rate": "1800.00", "rate_source": "Supplier quotation Q-17", "note": "From signed quotation" }
+```
+
+`action`: `confirm` | `correct` | `reject` | `needs_review`. A correction needs a `note` and at least one changed value; a `rate` needs a `rate_source`; `unit` must be `m2`, `m3`, `m` or `nr`; `reject` needs a `note`. Invalid input returns `400` (or `422` for an unknown action).
+
+## Estimation
 
 ### `POST /api/projects/{id}/estimation`
 
-Both return a stub result. Example:
+Runs the deterministic masonry engine on verified items and saves the result.
+
+### `GET /api/projects/{id}/estimation`
+
+Returns the last saved result (`unavailable` if never run).
 
 ```json
 {
-  "status": "unavailable",
-  "engine": "stub",
-  "reason": "Masonry estimation engine is not connected. AURABUILD will not fabricate quantities, rates, CIDA, or BSR numbers.",
-  "lines": [],
-  "missing_data": ["takeoff_engine", "verified_rate_library", "human_reviewer"],
-  "verification_status": "unverified",
-  "requested_at": null
+  "status": "partial",
+  "engine": "masonry-deterministic-v1",
+  "reason": "1 of 3 masonry line(s) calculated. The rest are listed under missing data.",
+  "lines": [{
+    "description": "230mm brick wall", "unit": "m2", "quantity": "120.000", "rate": "2500.00",
+    "amount": "300000.00", "rate_source": "Existing BOQ: boq.pdf, page 1",
+    "source": "boq.pdf, page 1", "status": "calculated", "reason": null
+  }],
+  "missing_data": ["1 masonry item(s) still need review and are not included"],
+  "verification_status": "needs_review",
+  "total_amount": "300000.00", "currency": "LKR", "calculated_count": 1
 }
 ```
 
-`POST` records a request (`status: pending`) but still returns **no lines**.
+A line without a verified quantity, a supported unit or a sourced rate has `status: unavailable`, `amount: null` and a `reason`. It is never counted as zero.
 
 ## AI
 

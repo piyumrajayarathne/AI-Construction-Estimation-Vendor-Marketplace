@@ -20,6 +20,7 @@ import { ProjectEditPage } from "./pages/ProjectEditPage";
 import { ProjectListPage } from "./pages/ProjectListPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { VendorHomePage } from "./pages/VendorHomePage";
+import { VerificationQueuePage } from "./pages/VerificationQueuePage";
 
 export default function App() {
   return (
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/projects/:projectId/documents" element={<ProjectDocumentsPage />} />
           <Route path="/projects/:projectId/documents/:docId" element={<DocumentDetailPage />} />
           <Route path="/projects/:projectId/activity" element={<ProjectActivityPage />} />
+          <Route path="/projects/:projectId/verification" element={<VerificationQueuePage />} />
           <Route path="/projects/:projectId/estimation" element={<EstimationResultsPage />} />
           <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/vendor" element={<VendorHomePage />} />

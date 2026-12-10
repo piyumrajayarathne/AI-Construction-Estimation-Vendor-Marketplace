@@ -25,6 +25,9 @@ export function DocumentDetailPage() {
   const isProcessed = doc?.status === "processed";
   const chunksQuery = useDocumentChunks(pid, did, Boolean(isProcessed));
   const errors = doc ? getDocumentErrors(doc) : [];
+  // the backend has reported scanned/empty pages since Sprint 1; show them instead of hiding them
+  const rawMissing = doc?.parse_metadata?.missing_data;
+  const missingData = Array.isArray(rawMissing) ? rawMissing.map(String) : [];
   return (
     <div>
       {documentQuery.isLoading ? (
@@ -84,6 +87,26 @@ export function DocumentDetailPage() {
               This file is an <strong>existing BOQ</strong> uploaded as an input.
               AURABUILD does not generate a BOQ from it.
             </div>
+          ) : null}
+          {missingData.length > 0 ? (
+            <div className="mb-6 rounded-2xl border border-[#E9D8A2] bg-[#FFF3CD] px-4 py-3 text-sm text-warning-text">
+              <p className="font-semibold">Not everything in this file could be read</p>
+              <ul className="mt-1 list-disc pl-5">
+                {missingData.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {isProcessed &&
+          (doc.document_kind === "existing_boq" || doc.document_kind === "specification") ? (
+            <p className="mb-6 text-sm text-muted">
+              Masonry lines from this file are waiting in the{" "}
+              <Link to={`/projects/${pid}/verification`} className="font-semibold text-secondary hover:underline">
+                Verification
+              </Link>{" "}
+              tab.
+            </p>
           ) : null}
           {errors.length > 0 ? (
             <div className="mb-6">
