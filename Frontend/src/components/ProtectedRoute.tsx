@@ -1,6 +1,7 @@
 ﻿import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { PageSpinner } from "./LoadingState";
+import { marketReturn } from "../services/marketplace";
 
 export function ProtectedRoute() {
   const { token, isAuthenticated, isLoading } = useAuth();
@@ -38,13 +39,14 @@ export function AdminRoute() {
 
 export function GuestRoute() {
   const { token, isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
 
   if (token && isLoading) {
     return <PageSpinner label="Checking your session" />;
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={marketReturn(location.search) ?? "/dashboard"} replace />;
   }
 
   return <Outlet />;

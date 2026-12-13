@@ -1,0 +1,11 @@
+.marketplace-demo/
+.venv/
+venv/
+**/__pycache__/
+.pytest_cache/
+.env
+.env.*
+**/*.db
+**/*.db-*
+**/*.db.bak
+uploads/
