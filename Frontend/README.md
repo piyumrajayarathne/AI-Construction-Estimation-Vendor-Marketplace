@@ -35,7 +35,9 @@ npm run preview
 - PDF upload, list, details, status, and page-chunk viewer
 - Masonry Estimation Results (pending / unavailable — never a generated BOQ)
 - AI assistant workspace (violet; shows not connected when no LLM)
-- Marketplace, vendor, and admin foundation placeholders
+- Vendor workspace overview, profile, approval-gated product/service drafts, and CRUD backed by the vendor API
+- RFQ, quotation, order, and booking dependency panels until shared Member 3 transaction APIs are available
+- Marketplace listing discovery and admin management remain integration placeholders
 
 ## API client
 
