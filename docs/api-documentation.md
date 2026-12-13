@@ -39,6 +39,18 @@ Body:
 
 Returns `{ id, email, full_name, role }`.
 
+## Admin
+
+Admin APIs use the existing bearer JWT and require an active user with role `admin`. Customer and vendor tokens receive `403`; missing or expired tokens receive `401`. Admins are provisioned by a trusted operator with `python -m scripts.provision_admin` from `Backend`; public registration rejects admin accounts. The dedicated admin login is `POST /api/admin/login` with the same email/password body as customer login.
+
+- `GET /api/admin/summary` returns database counts for customers, vendors, pending vendor approvals, projects and documents, plus recent platform and admin activity. Marketplace listings are reported unavailable because this checkout has no marketplace listing model/API.
+- `GET /api/admin/customers?search=&active=&limit=&offset=` and `GET /api/admin/customers/{id}` list or inspect customers. `PATCH /api/admin/customers/{id}/status` accepts `{ "is_active": false }` to suspend or reactivate an account.
+- `GET /api/admin/vendors?search=&status=&active=&limit=&offset=` and `GET /api/admin/vendors/{id}` list or inspect vendor profiles. `PATCH /api/admin/vendors/{id}/status` accepts status `approved`, `rejected` or `suspended`. New vendors start `pending`; old vendor rows are migrated as `approved`. Suspension revokes subsequent requests through active account checks.
+- `GET /api/admin/projects` lists project metadata with owner and document counts. `GET /api/admin/documents` lists document metadata and processing/verification state, without file storage keys or extracted document contents.
+- `GET /api/admin/activity` lists auditable admin status changes with actor, target, action, details and timestamp.
+
+All admin list endpoints accept `limit` (1–100) and `offset`. Search is case-insensitive. Marketplace moderation and submitted vendor verification files await the shared marketplace/vendor APIs and models.
+
 ## Projects
 
 ### `POST /api/projects`

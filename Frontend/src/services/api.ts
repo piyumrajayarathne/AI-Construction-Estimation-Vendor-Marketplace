@@ -74,6 +74,7 @@ export async function apiFetch<T>(
 
   if (response.status === 401) {
     clearAccessToken();
+    window.dispatchEvent(new Event("aurabuild:unauthorized"));
   }
 
   if (!response.ok) {

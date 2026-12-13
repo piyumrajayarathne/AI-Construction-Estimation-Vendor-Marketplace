@@ -5,6 +5,37 @@ export type User = {
   email: string;
   full_name: string;
   role: UserRole | string;
+  is_active?: boolean;
+  vendor_status?: string | null;
+  created_at?: string;
+};
+
+export type AdminSummary = {
+  customers: number;
+  vendors: number;
+  pending_vendors: number;
+  projects: number;
+  documents: number;
+  marketplace: { available: boolean; listing_count: number | null; message: string };
+  recent_activity: { id: string; kind: string; action: string; message: string; actor?: string | null; created_at: string }[];
+};
+
+export type AdminProject = {
+  id: string; name: string; status: string; owner_id: string; owner_name: string;
+  owner_email: string; created_at: string; document_count: number;
+};
+
+export type AdminDocument = {
+  id: string; project_id: string; project_name: string; owner_email: string;
+  file_name: string; file_type: string; document_kind: string; status: string;
+  verification_status: string; uploaded_at: string; page_count: number | null;
+  error_message: string | null;
+};
+
+export type AdminAudit = {
+  id: string; admin_id: string; admin_email: string; action: string;
+  target_type: string; target_id: string; details: Record<string, unknown> | null;
+  created_at: string;
 };
 
 export type LoginPayload = {

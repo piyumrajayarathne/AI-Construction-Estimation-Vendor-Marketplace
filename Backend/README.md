@@ -24,6 +24,18 @@ uvicorn app.main:app --reload --port 8000
 pytest
 ```
 
+## Admin account provisioning
+
+Admin accounts cannot be created through public registration. Apply database migrations first (`alembic upgrade head` from `Backend`), then provision an initial administrator interactively:
+
+```bash
+python -m scripts.provision_admin
+```
+
+The script prompts for the administrator email, name and password (hidden input), requires a 12-character minimum, hashes the password, and refuses to overwrite an existing account. Keep database access restricted to trusted operators. Admins sign in at `/admin/login`; their API token expires according to `JWT_EXPIRE_MINUTES`.
+
+New vendor registrations begin in `pending` status. Existing vendors are marked `approved` by migration `0002` to preserve existing access. Suspended accounts cannot authenticate or continue using their current token.
+
 Uploads are stored under `UPLOAD_DIR` using opaque keys. API responses never include server filesystem paths. Existing BOQs are stored as input documents. The masonry estimation stub returns `pending` / `unavailable` with empty lines.
 
 ## Vendor workspace
