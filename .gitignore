@@ -2,11 +2,6 @@
 Backend/.venv/
 Backend/.pytest_cache/
 Backend/__pycache__/
-Backend/*.db
-Backend/uploads-local/
-.env
-.env.*
-!.env.example
 
 # Local marketplace demo and assignment bundle
 /Backend/.marketplace-demo/

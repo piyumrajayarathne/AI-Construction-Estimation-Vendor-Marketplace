@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
-import { ThemeToggle } from "../components/ThemeProvider";
 import { ErrorAlert } from "../components/ErrorAlert";
 import { useAuth } from "../hooks/useAuth";
 import { getErrorMessage } from "../utils/errors";
@@ -31,7 +30,7 @@ export function AdminLoginPage() {
   }
 
   return (
-    <main className="construction-wall grid min-h-svh place-items-center px-4 py-10">
+    <main className="grid min-h-svh place-items-center bg-[#F3F0E9] px-4 py-10">
       <section className="w-full max-w-md overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
         <div className="bg-area-admin px-6 py-7 text-white sm:px-8">
           <BrandMark inverse />
@@ -58,7 +57,6 @@ export function AdminLoginPage() {
           <button type="submit" disabled={submitting} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-area-admin px-4 text-sm font-semibold text-white transition hover:bg-[#303E42] disabled:cursor-wait disabled:opacity-60"><LockKeyhole className="h-4 w-4" />{submitting ? "Signing in…" : "Sign in to Admin Portal"}</button>
           <p className="text-center text-xs leading-5 text-muted">Admin accounts are provisioned by AURABUILD and cannot be self-created.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-            <ThemeToggle />
             <Link to="/" className="font-medium text-muted hover:text-secondary">Back to AURABUILD</Link>
             <Link to="/marketplace" className="font-medium text-muted hover:text-secondary">Public marketplace</Link>
             <Link to="/register" className="font-medium text-secondary hover:underline">Customer or vendor registration</Link>

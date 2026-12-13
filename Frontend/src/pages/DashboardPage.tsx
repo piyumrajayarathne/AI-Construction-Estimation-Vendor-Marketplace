@@ -16,7 +16,7 @@ import { VendorHomePage } from "./VendorHomePage";
 export function DashboardPage() {
   const { user } = useAuth();
   if (user?.role === "vendor") {
-    return <VendorHomePage initialSection="overview" />;
+    return <VendorHomePage />;
   }
   return <CustomerDashboard />;
 }
@@ -33,7 +33,7 @@ function CustomerDashboard() {
       <PageHeader
         eyebrow="Project command center"
         title={`Good to see you, ${firstName}`}
-        description="Manage projects and review source documents."
+        description="Bring project files and agent-supported document review into one clear workspace."
         actions={
           <Link to="/projects/new">
             <Button>

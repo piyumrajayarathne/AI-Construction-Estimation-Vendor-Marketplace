@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { BrandMark } from "../components/BrandMark";
 import { Button } from "../components/Button";
-import { ThemeToggle } from "../components/ThemeProvider";
 import { useAuth } from "../hooks/useAuth";
 import { cn } from "../utils/cn";
 import { titleCase } from "../utils/format";
@@ -81,8 +80,8 @@ export function AppLayout() {
         : "text-[#D4DFD9]";
 
   return (
-    <div className="construction-wall min-h-svh app-canvas lg:pl-[250px]">
-      <aside className="app-sidebar fixed inset-y-0 left-0 hidden w-[250px] flex-col border-r border-white/10 px-4 py-5 text-white lg:flex sidebar-enter">
+    <div className="min-h-svh app-canvas lg:pl-[260px]">
+      <aside className="fixed inset-y-0 left-0 hidden w-[260px] flex-col border-r border-white/10 bg-gradient-to-b from-secondary via-[#42575B] to-[#303E42] px-4 py-5 text-white shadow-xl lg:flex sidebar-enter">
         <BrandMark inverse className="px-2" />
         <div className="mt-9 flex-1">
           <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.2em] text-white/40">Workspace</p>
@@ -119,16 +118,17 @@ export function AppLayout() {
             </button>
             <div className="min-w-0">
               <p className="truncate font-display text-sm font-semibold text-ink">AURABUILD Agent</p>
-              <p className="truncate text-xs text-muted">Project workspace</p>
+              <p className="truncate text-xs text-muted">Construction intelligence workspace · Sri Lanka</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <div className="hidden items-center gap-3 sm:flex">
-              <span className="rounded-full bg-soft px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{titleCase(user?.role)}</span>
-              <span className="h-7 w-px bg-line" />
-              <span className="max-w-[12rem] truncate text-sm font-medium text-ink">{user?.full_name}</span>
-            </div>
+          <div className="hidden items-center gap-3 sm:flex">
+            <span className="rounded-full bg-soft px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+              {titleCase(user?.role)}
+            </span>
+            <span className="h-7 w-px bg-line" />
+            <span className="max-w-[12rem] truncate text-sm font-medium text-ink">
+              {user?.full_name}
+            </span>
           </div>
         </header>
         {open ? (

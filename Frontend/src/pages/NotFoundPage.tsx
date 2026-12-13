@@ -1,11 +1,9 @@
 ﻿import { Link } from "react-router-dom";
 import { Button } from "../components/Button";
-import { ThemeToggle } from "../components/ThemeProvider";
 
 export function NotFoundPage() {
   return (
-    <div className="construction-wall page-enter app-canvas flex min-h-svh flex-col items-center justify-center px-4 text-center">
-      <div className="absolute right-5 top-5"><ThemeToggle /></div>
+    <div className="page-enter app-canvas flex min-h-svh flex-col items-center justify-center px-4 text-center">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">
         404
       </p>

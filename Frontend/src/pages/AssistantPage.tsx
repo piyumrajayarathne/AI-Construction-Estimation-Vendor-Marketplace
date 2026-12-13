@@ -27,7 +27,7 @@ export function AssistantPage() {
       <PageHeader
         eyebrow="Agent workspace"
         title="AURABUILD Agent"
-        description="Review project documents with source references. Agent status updates live."
+        description="A project-aware interface for source-grounded construction document review. Agent availability is reported live by the backend."
       />
 
       {statusQuery.isError ? (
@@ -92,7 +92,7 @@ export function AssistantPage() {
                 disabled
                 rows={2}
                 className="min-h-[76px] flex-1 resize-none rounded-xl border border-line bg-surface px-4 py-3 text-sm text-subtle shadow-sm"
-                placeholder={connected ? "Conversation is unavailable" : "Connect a model to start a conversation"}
+                placeholder={connected ? "Conversation endpoint is not enabled in this build" : "Connect a model to start a conversation"}
               />
               <button type="button" disabled className="min-h-11 rounded-xl bg-secondary px-5 text-sm font-semibold text-white opacity-45 sm:self-end">Send</button>
             </div>
@@ -128,7 +128,7 @@ export function AssistantPage() {
                 <p className="text-xs text-muted">Project sources remain available</p>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-6 text-muted">Upload project files and review their processing and verification status in the project workspace. Agent conversation is unavailable.</p>
+            <p className="mt-4 text-sm leading-6 text-muted">Upload project files and review their processing and verification status in the project workspace. Agent conversation is not enabled in this build.</p>
             <Link to="/projects" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold text-secondary hover:bg-soft">Open projects</Link>
           </section>
         </aside>

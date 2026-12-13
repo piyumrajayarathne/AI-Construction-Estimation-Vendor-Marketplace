@@ -9,7 +9,7 @@ type BrandMarkProps = {
 
 export function BrandMark({ className, compact = false }: BrandMarkProps) {
   return (
-    <div className={cn("brand-mark-shell inline-flex items-center rounded-2xl border border-line/80 p-1.5 shadow-md shadow-secondary/10", className)}>
+    <div className={cn("inline-flex items-center rounded-2xl border border-line/80 bg-surface p-1.5 shadow-md shadow-secondary/10", className)}>
       <img
         src={logoUrl}
         alt="AURABUILD Construction Intelligence"
