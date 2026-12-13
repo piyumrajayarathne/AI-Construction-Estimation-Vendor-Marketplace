@@ -6,26 +6,30 @@ FastAPI service for AURABUILD Construction Intelligence.
 
 Python 3.11, FastAPI, SQLAlchemy, Alembic, JWT, PyMuPDF, pytest, Docker.
 
-## Local PostgreSQL
+## PostgreSQL setup
+
+PostgreSQL is required. Set `DATABASE_URL` before starting the backend or running Alembic. Use the SQLAlchemy `postgresql+psycopg2` URL form and replace the placeholders with the database user and database you configure. The same URL is used by the application and Alembic. The `psycopg2-binary` driver is already included in `requirements.txt`.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 export JWT_SECRET=change-me-in-local-only
-export DATABASE_URL=postgresql+psycopg2://aurabuild:aurabuild@localhost:5432/aurabuild
+export DATABASE_URL=postgresql+psycopg2://username:password@localhost:5432/aurabuild
 export UPLOAD_DIR=./uploads
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
 
-The PostgreSQL database must exist before migrations run. For a complete local stack, use `docker compose up --build` from the repository root.
+Configure and start PostgreSQL, then run `alembic upgrade head` from `Backend` to apply the existing migrations. The database must exist before migrations run. Starting the backend or its Compose container does not run migrations automatically. For Compose, configure the root `.env`, start PostgreSQL with `docker compose up -d postgres`, run the migration explicitly with `docker compose run --rm backend alembic upgrade head`, then start the application with `docker compose up --build`.
 
 ## Tests
 
 ```bash
 pytest
 ```
+
+Backend tests use the PostgreSQL database configured by `DATABASE_URL`. Set it to a dedicated test database before running tests; tests create their tables there.
 
 
 ## Admin account provisioning

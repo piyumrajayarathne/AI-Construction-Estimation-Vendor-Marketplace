@@ -1,13 +1,11 @@
 import os
-import tempfile
 from collections.abc import Generator
-from pathlib import Path
 
-TMP = Path(tempfile.mkdtemp(prefix="aurabuild-test-"))
 os.environ["ENVIRONMENT"] = "test"
 os.environ["JWT_SECRET"] = "test-jwt-secret-not-for-production"
-os.environ["DATABASE_URL"] = f"sqlite:///{TMP / 'test.db'}"
-os.environ["UPLOAD_DIR"] = str(TMP / "uploads")
+if not os.environ.get("DATABASE_URL"):
+    raise RuntimeError("Set DATABASE_URL to a dedicated PostgreSQL test database before running backend tests.")
+os.environ["UPLOAD_DIR"] = os.environ.get("UPLOAD_DIR", "./uploads-test")
 os.environ["CORS_ORIGINS"] = "http://127.0.0.1:43123"
 os.environ["LLM_ENABLED"] = "false"
 

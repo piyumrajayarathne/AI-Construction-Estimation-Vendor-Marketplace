@@ -3,16 +3,24 @@
 ## Requirements
 
 - Docker and Docker Compose, **or**
-- Python 3.11+, Node.js 20+, and (optionally) PostgreSQL 15
+- Python 3.11+, Node.js 20+, and PostgreSQL
 
 ## Docker Compose (recommended)
 
 From the `AURABUILD/` root:
 
 ```bash
-cp .env.example .env   # optional
-docker compose up --build
+cp .env.example .env
 ```
+
+PostgreSQL is required. Review `.env` and set `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `DATABASE_URL` consistently. The Compose URL hostname must be `postgres`; for a backend running directly on your machine, use `localhost`. For Compose, start the PostgreSQL service and run migrations explicitly:
+
+```bash
+docker compose up -d postgres
+docker compose run --rm backend alembic upgrade head
+```
+
+Then start the full stack with `docker compose up --build`. For a backend running directly on your machine, run `alembic upgrade head` from `Backend` after PostgreSQL has been configured and the database exists.
 
 | Service | URL |
 | --- | --- |
@@ -20,18 +28,18 @@ docker compose up --build
 | Backend | http://127.0.0.1:8000 |
 | Health | http://127.0.0.1:8000/api/health |
 | OpenAPI | http://127.0.0.1:8000/docs |
-| Postgres | localhost:5432 (`aurabuild` / `aurabuild` / `aurabuild`) |
+| PostgreSQL | localhost:5432 (credentials set in `.env`) |
 
-The frontend image serves the production build through nginx and proxies `/api` to `backend:8000`.
+The frontend image serves the production build through nginx and proxies `/api` to `backend:8000`. The backend waits for PostgreSQL's health check, but migrations are a manual step.
 
 ## Environment
 
-Copy `.env.example`. There is no committed `.env` and no production secret.
+Copy `.env.example` to `.env` and set PostgreSQL credentials and the matching `DATABASE_URL`. There is no committed `.env` and no production secret. The backend requires a valid PostgreSQL URL and does not fall back to another database.
 
 | Variable | Purpose |
 | --- | --- |
 | `JWT_SECRET` | Signing key for access tokens |
-| `DATABASE_URL` | PostgreSQL SQLAlchemy URL (`postgresql+psycopg2://...`) |
+| `DATABASE_URL` | Required PostgreSQL SQLAlchemy URL (`postgresql+psycopg2://...`) |
 | `UPLOAD_DIR` | Directory for PDF bytes. Keys, not absolute paths, are stored. |
 | `CORS_ORIGINS` | Comma-separated Vite origins |
 | `LLM_ENABLED` | Leave `false` unless a real model is wired |
@@ -45,13 +53,12 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 export JWT_SECRET=change-me-in-local-only
-export DATABASE_URL=postgresql+psycopg2://aurabuild:aurabuild@localhost:5432/aurabuild
+export DATABASE_URL=postgresql+psycopg2://username:password@localhost:5432/aurabuild
 export UPLOAD_DIR=./uploads
-alembic upgrade head
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The PostgreSQL database must exist before migrations run. Docker Compose creates the database and runs migrations on backend startup.
+After PostgreSQL is configured and the database exists, run `alembic upgrade head` from `Backend` before starting the server. Starting the server does not apply migrations automatically. The `psycopg2-binary` driver is installed with `requirements.txt`.
 
 ## Local frontend
 
