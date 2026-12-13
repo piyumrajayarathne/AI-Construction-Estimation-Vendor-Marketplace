@@ -21,6 +21,15 @@ VENDOR_TRANSITIONS = {
 }
 
 
+def validated_order_total(unit_price: Decimal, quantity: Decimal) -> Decimal:
+    exact_total = unit_price * quantity
+    if exact_total >= Decimal("1e20"):
+        raise HTTPException(422, "Order total exceeds the supported amount")
+    if exact_total.quantize(Decimal("0.01")) != exact_total:
+        raise HTTPException(422, "Order total exceeds the supported precision")
+    return exact_total
+
+
 def owned(db: Session, kind: TransactionKind, reference: str, user: User) -> Transaction:
     owner = Transaction.customer_id if user.role == "customer" else Transaction.vendor_id
     transaction = db.scalar(select(Transaction).where(
@@ -82,9 +91,7 @@ def create(db: Session, catalogue: Catalogue, kind: TransactionKind,
             raise HTTPException(409, "The unit price changed. Refresh the listing before ordering")
         unit_price = listing.unit_price
         currency = listing.currency
-        total = (unit_price * data.quantity).quantize(Decimal("0.01"), rounding="ROUND_HALF_UP")
-        if total >= Decimal("1e20"):
-            raise HTTPException(422, "Order total exceeds the supported amount")
+        total = validated_order_total(unit_price, data.quantity)
     transaction = Transaction(
         customer_id=customer.id, vendor_id=vendor.id, kind=kind,
         submission_id=submission_id, request_hash=fingerprint, listing_kind=listing.kind,
