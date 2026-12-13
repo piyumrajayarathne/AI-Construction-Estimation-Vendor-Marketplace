@@ -38,15 +38,15 @@ export function ComingLater({ area, title, description, items, extra }: ComingLa
       <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
         <div className={`border-b px-5 py-5 sm:px-7 ${theme.border} ${theme.bg}`}>
           <p className={`text-xs font-bold uppercase tracking-[0.14em] ${theme.color}`}>
-            Planned capability
+            Workspace
           </p>
-          <h2 className="type-section-title mt-2 text-ink">Coming later</h2>
+          <h2 className="type-section-title mt-2 text-ink">Current features</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
-            This area is a foundation placeholder. It is not live and does not call marketplace, quotation, or admin APIs.
+            Details for this area are not available.
           </p>
         </div>
         <div className="p-5 sm:p-7">
-          <p className="text-sm font-semibold text-ink">What this area is planned to support</p>
+          <p className="text-sm font-semibold text-ink">Available information</p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <li key={item} className="hover-lift rounded-2xl border border-line bg-gradient-to-br from-soft to-white px-4 py-3 text-sm leading-5 text-muted">
