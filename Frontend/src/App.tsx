@@ -58,7 +58,7 @@ export default function App() {
           <Route path="/projects/:projectId/verification" element={<VerificationQueuePage />} />
           <Route path="/projects/:projectId/estimation" element={<EstimationResultsPage />} />
           <Route path="/assistant" element={<AssistantPage />} />
-          <Route path="/vendor" element={<VendorHomePage />} />
+          <Route path="/vendor" element={<VendorHomePage initialSection="profile" />} />
         </Route>
       </Route>
 

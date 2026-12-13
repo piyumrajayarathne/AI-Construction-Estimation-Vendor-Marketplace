@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aurabuild}
+      POSTGRES_USER: ${POSTGRES_USER:-aurabuild}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aurabuild_local}
+    volumes:
+      - aurabuild-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aurabuild} -d ${POSTGRES_DB:-aurabuild}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./Backend
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-local}
+      JWT_SECRET: ${JWT_SECRET:-change-this-local-development-secret}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://aurabuild:aurabuild_local@postgres:5432/aurabuild}
+      UPLOAD_DIR: ${UPLOAD_DIR:-/data/uploads}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:43123,http://127.0.0.1:43123}
+      LLM_ENABLED: ${LLM_ENABLED:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - aurabuild-uploads:/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./Frontend
+    ports:
+      - "43123:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  aurabuild-postgres:
+  aurabuild-uploads:
