@@ -7,7 +7,7 @@ import { useAuth } from "../hooks/useAuth";
 import { getErrorMessage } from "../utils/errors";
 
 export function AdminLoginPage() {
-  const { loginUser } = useAuth();
+  const { loginAdmin } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,7 +20,7 @@ export function AdminLoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await loginUser({ email: email.trim(), password });
+      await loginAdmin({ email: email.trim(), password });
       navigate("/admin/dashboard", { replace: true });
     } catch (err) {
       setError(getErrorMessage(err, "Unable to sign in to the Admin Portal."));

@@ -23,5 +23,7 @@ class UserOut(BaseModel):
     email: str
     full_name: str
     role: str
+    is_active: bool = True
+    vendor_status: str | None = None
 
     model_config = {"from_attributes": True}

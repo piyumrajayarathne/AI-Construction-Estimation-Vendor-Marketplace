@@ -3,11 +3,12 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useEffect,
   useState,
   type ReactNode,
 } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMe, login, register } from "../services/auth";
+import { adminLogin, getMe, login, register } from "../services/auth";
 import type { LoginPayload, RegisterPayload, User } from "../types";
 import {
   clearAccessToken,
@@ -21,6 +22,7 @@ type AuthContextValue = {
   isLoading: boolean;
   isAuthenticated: boolean;
   loginUser: (payload: LoginPayload) => Promise<void>;
+  loginAdmin: (payload: LoginPayload) => Promise<void>;
   registerUser: (payload: RegisterPayload) => Promise<void>;
   logout: () => void;
 };
@@ -39,6 +41,16 @@ function hasAccessToken(value: unknown): value is { access_token: string } {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(() => getAccessToken());
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      clearAccessToken();
+      setToken(null);
+      queryClient.clear();
+    };
+    window.addEventListener("aurabuild:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("aurabuild:unauthorized", handleUnauthorized);
+  }, [queryClient]);
 
   const meQuery = useQuery({
     queryKey: ["auth", "me"],
@@ -66,11 +78,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
+  const adminLoginMutation = useMutation({
+    mutationFn: adminLogin,
+    onSuccess: async (data) => {
+      persistToken(data.access_token);
+      await queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
+    },
+  });
+
   const loginUser = useCallback(
     async (payload: LoginPayload) => {
       await loginMutation.mutateAsync(payload);
     },
     [loginMutation],
+  );
+
+  const loginAdmin = useCallback(
+    async (payload: LoginPayload) => { await adminLoginMutation.mutateAsync(payload); },
+    [adminLoginMutation],
   );
 
   const registerUser = useCallback(
@@ -93,10 +118,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading: Boolean(token) && meQuery.isLoading,
       isAuthenticated: Boolean(token && meQuery.data),
       loginUser,
+      loginAdmin,
       registerUser,
       logout,
     }),
-    [loginUser, logout, meQuery.data, meQuery.isLoading, registerUser, token],
+    [loginAdmin, loginUser, logout, meQuery.data, meQuery.isLoading, registerUser, token],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
