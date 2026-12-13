@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Bot,
   Building2,
+  ClipboardList,
   FolderKanban,
   LayoutDashboard,
   LogOut,
@@ -38,7 +39,12 @@ export function AppLayout() {
   }
 
   const isAdmin = (user?.role ?? "").trim().toLowerCase() === "admin";
-  const navItems = isAdmin ? [...NAV, { to: "/admin/dashboard", label: "Admin Portal", icon: Shield, end: true }] : NAV;
+  const navItems = isAdmin
+    ? [...NAV, { to: "/admin/dashboard", label: "Admin Portal", icon: Shield, end: true }]
+    : user?.role === "customer"
+      ? [...NAV.filter((item) => item.to !== "/vendor"),
+          { to: "/transactions", label: "My transactions", icon: ClipboardList, end: false }]
+      : NAV;
 
   const nav = (
     <nav aria-label="Workspace navigation" className="space-y-1.5">

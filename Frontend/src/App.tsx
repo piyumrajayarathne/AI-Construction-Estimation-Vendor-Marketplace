@@ -12,6 +12,9 @@ import { EstimationResultsPage } from "./pages/EstimationResultsPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MarketplacePage } from "./pages/MarketplacePage";
+import { MarketplaceCheckoutPage } from "./pages/MarketplaceCheckoutPage";
+import { MarketplaceListingPage, MarketplaceVendorPage } from "./pages/MarketplaceListingPage";
+import { MarketplaceTransactionsPage } from "./pages/MarketplaceTransactionsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProjectActivityPage } from "./pages/ProjectActivityPage";
 import { ProjectDetailsPage } from "./pages/ProjectDetailsPage";
@@ -26,6 +29,9 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/marketplace" element={<MarketplacePage />} />
+      <Route path="/marketplace/vendors/:vendorId" element={<MarketplaceVendorPage />} />
+      <Route path="/marketplace/:kind/:listingId" element={<MarketplaceListingPage />} />
+      <Route path="/marketplace/:kind/:listingId/checkout/:action" element={<MarketplaceCheckoutPage />} />
       <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route element={<AdminRoute />}><Route path="/admin/dashboard" element={<AdminHomePage />} /></Route>
 
@@ -39,6 +45,8 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/transactions" element={<Navigate to="/transactions/orders" replace />} />
+          <Route path="/transactions/:kind/:reference?" element={<MarketplaceTransactionsPage />} />
           <Route path="/projects" element={<ProjectListPage />} />
           <Route path="/projects/new" element={<CreateProjectPage />} />
           <Route path="/projects/:projectId" element={<ProjectDetailsPage />} />

@@ -26,6 +26,9 @@ const VERIFY_STYLES: Record<string, Tone> = {
   rejected: { badge: "border-[#F1C0C0] bg-[#FBE9E9] text-danger", dot: "bg-danger" },
   pending: { badge: "border-[#E9D8A2] bg-[#FFF3CD] text-warning-text", dot: "bg-warning" },
   approved: { badge: "border-[#CFE6D6] bg-[#E8F5EE] text-success", dot: "bg-success" },
+  pending: { badge: "border-[#E9D8A2] bg-[#FFF3CD] text-warning-text", dot: "bg-warning" },
+  approved: { badge: "border-[#CFE6D6] bg-[#E8F5EE] text-success", dot: "bg-success" },
+  rejected: { badge: "border-[#F1C0C0] bg-[#FBE9E9] text-danger", dot: "bg-danger" },
   suspended: { badge: "border-[#F1C0C0] bg-[#FBE9E9] text-danger", dot: "bg-danger" },
 };
 
