@@ -21,7 +21,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change-this-local-development-secret}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://aurabuild:aurabuild_local@postgres:5432/aurabuild}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${POSTGRES_USER:-aurabuild}:${POSTGRES_PASSWORD:-aurabuild_local}@postgres:5432/${POSTGRES_DB:-aurabuild}}
       UPLOAD_DIR: ${UPLOAD_DIR:-/data/uploads}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:43123,http://127.0.0.1:43123}
       LLM_ENABLED: ${LLM_ENABLED:-false}
