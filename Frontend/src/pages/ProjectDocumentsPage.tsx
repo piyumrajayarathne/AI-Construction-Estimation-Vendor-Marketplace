@@ -42,7 +42,7 @@ export function ProjectDocumentsPage() {
       <PageHeader
         eyebrow="Documents"
         title={`${projectQuery.data.name} documents`}
-        description="Upload drawings, specifications, BOQs, and other PDFs. BOQs are not generated here."
+        description="Upload drawings, specifications, existing BOQs, and other PDFs. Existing BOQs are inputs - they are not generated here."
       />
       <ProjectTabs projectId={id} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">

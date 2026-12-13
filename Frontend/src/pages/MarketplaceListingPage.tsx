@@ -19,30 +19,23 @@ export function MarketplaceListingPage() {
       {!validKind ? <p>Listing type unavailable.</p> : query.isPending ? <PageSpinner label="Loading listing" />
         : query.isError ? <MarketError error={query.error} retry={() => void query.refetch()} />
         : listing && (
-          <article className={`${marketCard} grid gap-8 lg:grid-cols-[1fr_340px] lg:gap-12`}>
-            <div>
-              <span className="inline-flex rounded-full bg-[#E8EFEC] px-3 py-1 text-xs font-semibold text-secondary">{listing.category}</span>
-              <h1 className="type-page-title mt-4">{listing.name}</h1>
-              <p className="mt-4 whitespace-pre-wrap leading-7 text-muted">{listing.description}</p>
-              <p className="mt-6 border-t border-line pt-5 text-sm text-muted">Listed by <Link className={marketLink} to={`/marketplace/vendors/${encodeURIComponent(listing.vendor.id)}`}>{listing.vendor.name}</Link></p>
-            </div>
-            <aside className="h-fit rounded-xl bg-soft p-5 sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{listing.kind === "products" ? "Product price" : "Service rate"}</p>
-              <p className="mt-2 font-display text-2xl font-semibold text-ink">{money(listing.unit_price, listing.currency)}{listing.unit_price && listing.unit ? <span className="text-base font-medium text-muted"> / {listing.unit}</span> : null}</p>
-              <p className={`mt-3 text-sm font-medium ${listing.available ? "text-success" : "text-muted"}`}>
-                {listing.available ? "Available" : "Unavailable"}{listing.stock !== null ? ` · ${displayQuantity(listing.stock)} in stock` : ""}
-              </p>
-              {listing.available ? (
-                <div className="mt-5 grid gap-2">
-                  {(listing.kind === "services" || listing.unit_price !== null && listing.currency && listing.unit) && (
-                    <Link className={`${marketAction} text-center`} to={`${listingPath(listing.kind, listing.id)}/checkout/${listing.kind === "products" ? "orders" : "bookings"}`}>
-                      {listing.kind === "products" ? "Order product" : "Book service"}
-                    </Link>
-                  )}
-                  <Link className="rounded-xl border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-secondary transition hover:border-secondary/30" to={`${listingPath(listing.kind, listing.id)}/checkout/rfqs`}>Request a quotation</Link>
-                </div>
-              ) : <p className="mt-5 rounded-lg border border-line bg-white p-3 text-sm text-muted">This listing is currently unavailable.</p>}
-            </aside>
+          <article className={marketCard}>
+            <p className="text-sm text-muted">{listing.category}</p>
+            <h1 className="type-page-title mt-2">{listing.name}</h1>
+            <p className="mt-3 whitespace-pre-wrap">{listing.description}</p>
+            <p className="mt-4">Vendor <Link className={marketLink} to={`/marketplace/vendors/${encodeURIComponent(listing.vendor.id)}`}>{listing.vendor.name}</Link></p>
+            <p className="mt-2">{money(listing.unit_price, listing.currency)}{listing.unit_price && listing.unit ? ` / ${listing.unit}` : ""}</p>
+            <p className="mt-2">{listing.available ? "Available" : "Unavailable"}{listing.stock !== null ? ` · ${displayQuantity(listing.stock)} in stock` : ""}</p>
+            {listing.available && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                {(listing.kind === "services" || listing.unit_price !== null && listing.currency && listing.unit) && (
+                  <Link className={marketAction} to={`${listingPath(listing.kind, listing.id)}/checkout/${listing.kind === "products" ? "orders" : "bookings"}`}>
+                    {listing.kind === "products" ? "Order product" : "Book service"}
+                  </Link>
+                )}
+                <Link className={marketAction} to={`${listingPath(listing.kind, listing.id)}/checkout/rfqs`}>Request quotation</Link>
+              </div>
+            )}
           </article>
         )}
     </MarketplaceShell>

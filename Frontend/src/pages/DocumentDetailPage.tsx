@@ -46,7 +46,7 @@ export function DocumentDetailPage() {
           <PageHeader
             eyebrow="Document"
             title={doc.file_name}
-            description="Output is shown in API page chunks. Confidence appears when the API provides it."
+            description="Processed output is shown as page chunks returned by the API. Confidence appears only when a chunk includes it in metadata."
           />
           <p className="mb-6 text-sm">
             <Link

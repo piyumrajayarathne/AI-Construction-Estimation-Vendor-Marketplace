@@ -9,10 +9,10 @@ type PageHeaderProps = {
 
 export function PageHeader({ eyebrow, title, description, actions }: PageHeaderProps) {
   return (
-    <div className="page-heading-enter mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="page-heading-enter mb-8 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-secondary">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-secondary">
             {eyebrow}
           </p>
         ) : null}

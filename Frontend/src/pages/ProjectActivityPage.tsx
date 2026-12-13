@@ -42,7 +42,7 @@ export function ProjectActivityPage() {
       <PageHeader
         eyebrow="Activity"
         title={`${projectQuery.data.name} activity`}
-        description="Project events, including edits, uploads, and processing results."
+        description="Events recorded for this project: creates, edits, uploads, and processing outcomes."
       />
       <ProjectTabs projectId={id} />
       {activityQuery.isLoading ? (

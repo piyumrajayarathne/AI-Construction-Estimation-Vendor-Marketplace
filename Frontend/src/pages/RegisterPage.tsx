@@ -75,7 +75,7 @@ export function RegisterPage() {
                 {
                   id: "vendor" as const,
                   title: "Vendor",
-                  copy: "Manage products and services",
+                  copy: "Marketplace coming later",
                   active: "border-area-vendor bg-[#F1ECE3]",
                 },
               ]
