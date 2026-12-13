@@ -29,6 +29,7 @@ def register(payload: RegisterIn, db: Session = Depends(get_db)) -> User:
         full_name=payload.full_name.strip(),
         hashed_password=hash_password(payload.password),
         role=role,
+        vendor_status="pending" if role == "vendor" else None,
     )
     db.add(user)
     db.commit()
@@ -43,6 +44,10 @@ def login(payload: LoginIn, db: Session = Depends(get_db)) -> TokenOut:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password"
         )
+    if not user.is_active:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This account is disabled")
+    if user.role.strip().lower() == "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Use the admin login")
     return TokenOut(access_token=create_access_token(user.id, user.role))
 
 
