@@ -24,6 +24,7 @@ const VERIFY_STYLES: Record<string, Tone> = {
   needs_review: { badge: "border-[#E9D8A2] bg-[#FFF3CD] text-warning-text", dot: "bg-warning" },
   verified: { badge: "border-[#CFE6D6] bg-[#E8F5EE] text-success", dot: "bg-success" },
 
+
   rejected: { badge: "border-[#F1C0C0] bg-[#FBE9E9] text-danger", dot: "bg-danger" },
 };
 
