@@ -1,12 +1,7 @@
-﻿from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
+﻿from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import inspect
 
 from app.core.config import get_settings
-from app.db.base import Base
-from app.db.session import engine
 from app.models import activity, admin_audit, document, estimation, project, user  # noqa: F401
 from app.modules.admin.router import router as admin_router
 from app.modules.ai.router import router as ai_router
@@ -19,31 +14,9 @@ from app.modules.projects.router import router as projects_router
 from app.modules.vendors.router import router as vendors_router
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    settings = get_settings()
-    if settings.is_sqlite:
-        Base.metadata.create_all(bind=engine)
-        with engine.begin() as connection:
-            user_columns = {
-                column["name"]
-                for column in inspect(connection).get_columns("users")
-            }
-            if "is_active" not in user_columns:
-                connection.exec_driver_sql(
-                    "ALTER TABLE users ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT 1"
-                )
-            if "vendor_status" not in user_columns:
-                connection.exec_driver_sql(
-                    "ALTER TABLE users ADD COLUMN vendor_status VARCHAR(32)"
-                )
-    yield
-
-
 app = FastAPI(
     title="AURABUILD Construction Intelligence",
     version="1.0.0",
-    lifespan=lifespan,
 )
 
 settings = get_settings()
