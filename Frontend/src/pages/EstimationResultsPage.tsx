@@ -37,7 +37,7 @@ export function EstimationResultsPage() {
           <PageHeader
             eyebrow="Masonry estimation"
             title={`Masonry Estimation Results - ${projectQuery.data.name}`}
-            description="Uses verified quantities and sourced rates (amount = quantity × rate). Drawings are not measured, wastage is excluded, and missing values stay blank."
+            description="Calculated only from verified quantities and sourced rates: amount = quantity × rate. No quantities are taken off drawings, nothing is added for wastage, and missing values stay missing instead of becoming zero."
           />
           <ProjectTabs projectId={id} />
 

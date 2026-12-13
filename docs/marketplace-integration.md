@@ -1,6 +1,6 @@
 # Marketplace integration
 
-The public storefront reads the vendor catalogue through `app.modules.marketplace.catalogue.Catalogue`. The default dependency returns an empty catalogue when there are no listings. It does not load sample records. Tests exercise the same interface with an isolated test database.
+The public storefront reads the vendor team's catalogue through `app.modules.marketplace.catalogue.Catalogue`. The default dependency returns an empty catalogue while the vendor and moderation models are pending. It does not create catalogue tables or load sample records. The fixtures in `Backend/tests/test_marketplace.py` exercise the same interface with isolated SQLite data.
 
 ## Catalogue and moderation
 
@@ -45,8 +45,8 @@ A vendor status request sends `status` and an optional `response`. An RFQ respon
 
 A preferred booking time is a request. The vendor confirms its status separately. Cancelling or rejecting a pending order releases tracked stock. A conditional database update enforces one winning transition when different actors update the same request.
 
-Orders that exceed the transaction total column's range return HTTP 422 before reserving stock.
+Orders that exceed the transaction total column's range return HTTP 422 before reserving stock. SQLite also rejects a total if the database's numeric conversion would change its cents.
 
 Revision `0002_marketplace_transactions` follows `0001` and creates one transaction table shared by the customer and vendor APIs. It adds ownership foreign keys and indexes, submission uniqueness, listing and vendor snapshots, monetary fields, contact and fulfillment details, preferred time, and vendor quotation fields. The listing reference is external until the team catalogue schema is available. Member 2 should reuse this record and confirm the lifecycle and stock policy before combining migration heads. Member 1 should confirm moderation field mapping and account-level permissions. The existing dashboard and document modules remain team-owned.
 
-Run Alembic before the first startup on PostgreSQL. Back up existing local databases and migrate their records before removing them.
+Run Alembic before the first startup on a fresh SQLite database. If a local database was initialized by FastAPI's SQLite startup, inspect its schema and back it up before reconciling Alembic history.

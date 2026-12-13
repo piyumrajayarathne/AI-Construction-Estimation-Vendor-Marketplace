@@ -54,7 +54,7 @@ export function CreateProjectPage() {
       <PageHeader
         eyebrow="Projects"
         title="Create project"
-        description="Create a project, then upload drawings and PDFs."
+        description="Open a job folder for drawings. You can upload PDFs as soon as the project exists."
       />
       <form
         onSubmit={onSubmit}
