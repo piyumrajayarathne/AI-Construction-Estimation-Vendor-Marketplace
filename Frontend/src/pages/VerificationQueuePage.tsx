@@ -49,7 +49,7 @@ export function VerificationQueuePage() {
       <PageHeader
         eyebrow="Human verification"
         title={`Masonry verification - ${projectQuery.data.name}`}
-        description="Masonry lines read from your existing BOQs and specifications. Check each one against its source page, then confirm, correct or reject it. Only verified values are used in the Masonry Estimation Results."
+        description="Review BOQ and specification items against their source pages. Only verified values are used in estimates."
         actions={
           <Button variant="secondary" size="sm" loading={extract.isPending} onClick={() => extract.mutate()}>
             <RefreshCw className="h-4 w-4" />
@@ -112,7 +112,7 @@ export function VerificationQueuePage() {
             <EmptyState
               icon={<ClipboardCheck className="h-6 w-6" />}
               title={filter === "needs_review" ? "Nothing waiting for review" : "No items here"}
-              description="Items appear after an existing BOQ or specification PDF is processed. Drawings are not read for quantities."
+              description="Items appear after a BOQ or specification PDF is processed. Drawings are not read for quantities."
               action={
                 <Link to={`/projects/${id}/documents`} className="text-sm font-semibold text-secondary hover:underline">
                   Go to documents

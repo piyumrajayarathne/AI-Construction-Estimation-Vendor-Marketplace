@@ -219,4 +219,4 @@ All vendor endpoints require a JWT for a user with role `vendor`. The vendor own
 - `GET /api/vendor/products?search=&category=` lists the caller's products. `POST /api/vendor/products`, `PATCH /api/vendor/products/{id}`, and `DELETE /api/vendor/products/{id}` implement vendor-owned product CRUD.
 - `GET /api/vendor/services?search=&category=` lists the caller's services. `POST /api/vendor/services`, `PATCH /api/vendor/services/{id}`, and `DELETE /api/vendor/services/{id}` implement vendor-owned service CRUD.
 
-Run `alembic upgrade head` from `Backend/` to create the vendor profile and listing tables. For SQLite local development, existing app startup calls `Base.metadata.create_all`; migration use is preferred for deployed databases.
+Run `alembic upgrade head` from `Backend/` to create the vendor profile and listing tables in PostgreSQL. Schema changes are managed through Alembic migrations.

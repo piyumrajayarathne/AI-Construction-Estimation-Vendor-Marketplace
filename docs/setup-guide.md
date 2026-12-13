@@ -31,13 +31,13 @@ Copy `.env.example`. There is no committed `.env` and no production secret.
 | Variable | Purpose |
 | --- | --- |
 | `JWT_SECRET` | Signing key for access tokens |
-| `DATABASE_URL` | SQLAlchemy URL (`postgresql+psycopg2://...` or `sqlite:///...`) |
+| `DATABASE_URL` | PostgreSQL SQLAlchemy URL (`postgresql+psycopg2://...`) |
 | `UPLOAD_DIR` | Directory for PDF bytes. Keys, not absolute paths, are stored. |
 | `CORS_ORIGINS` | Comma-separated Vite origins |
 | `LLM_ENABLED` | Leave `false` unless a real model is wired |
 | `OPENAI_API_KEY` | Unused unless `LLM_ENABLED=true` |
 
-## Local backend (SQLite)
+## Local backend (PostgreSQL)
 
 ```bash
 cd Backend
@@ -45,12 +45,13 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 export JWT_SECRET=change-me-in-local-only
-export DATABASE_URL=sqlite:///./aurabuild.db
+export DATABASE_URL=postgresql+psycopg2://aurabuild:aurabuild@localhost:5432/aurabuild
 export UPLOAD_DIR=./uploads
+alembic upgrade head
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-SQLite creates tables on startup. Postgres deployments use Alembic (`alembic upgrade head` in `entrypoint.sh`).
+The PostgreSQL database must exist before migrations run. Docker Compose creates the database and runs migrations on backend startup.
 
 ## Local frontend
 

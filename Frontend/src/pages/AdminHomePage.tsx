@@ -6,6 +6,8 @@ import { Button } from "../components/Button";
 import { ErrorAlert } from "../components/ErrorAlert";
 import { PageSpinner } from "../components/LoadingState";
 import { BrandMark } from "../components/BrandMark";
+import { ThemeToggle } from "../components/ThemeProvider";
+
 import { useAuth } from "../hooks/useAuth";
 import { getAdminActivity, getAdminSummary, getCustomers, getDocuments, getProjects, getVendors, setCustomerActive, setVendorStatus } from "../services/admin";
 import type { AdminAudit, AdminDocument, AdminProject, AdminSummary, User } from "../types";

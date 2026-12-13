@@ -41,7 +41,7 @@ export function ProjectEditPage() {
       <PageHeader
         eyebrow="Project"
         title={`Edit ${projectQuery.data.name}`}
-        description="Update the job folder. Status is not changed here unless you save a new name or notes."
+        description="Update project details. Project status is not changed here."
       />
       <ProjectTabs projectId={id} />
       <ProjectEditForm key={id} projectId={id} />
