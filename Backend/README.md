@@ -48,3 +48,4 @@ Vendor profile and masonry product/service APIs are documented in `../docs/api-d
 
 Uploads are stored under `UPLOAD_DIR` using opaque keys. API responses never include server filesystem paths. Existing BOQs are stored as input documents. Masonry lines from existing BOQs and specifications go to a verification queue; the deterministic masonry estimation uses verified values only (see `docs/masonry-estimation-and-verification.md`).
 
+Uploads are stored under `UPLOAD_DIR` using opaque keys. API responses never include server filesystem paths. Existing BOQs are stored as input documents. The masonry estimation stub returns `pending` / `unavailable` with empty lines.

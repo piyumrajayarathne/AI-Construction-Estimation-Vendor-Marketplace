@@ -1,5 +1,6 @@
-from fastapi import FastAPI
+﻿from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.core.config import get_settings
 from app.modules.admin.router import router as admin_router
 from app.modules.ai.router import router as ai_router
@@ -11,13 +12,13 @@ from app.modules.marketplace.router import router as marketplace_router
 from app.modules.projects.router import router as projects_router
 from app.modules.vendors.router import router as vendors_router
 
-
 app = FastAPI(
     title="AURABUILD Construction Intelligence",
     version="1.0.0",
 )
 
 settings = get_settings()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list or ["http://127.0.0.1:43123"],
