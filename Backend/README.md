@@ -6,17 +6,20 @@ FastAPI service for AURABUILD Construction Intelligence.
 
 Python 3.11, FastAPI, SQLAlchemy, Alembic, JWT, PyMuPDF, pytest, Docker.
 
-## Local (SQLite)
+## Local PostgreSQL
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 export JWT_SECRET=change-me-in-local-only
-export DATABASE_URL=sqlite:///./aurabuild.db
+export DATABASE_URL=postgresql+psycopg2://aurabuild:aurabuild@localhost:5432/aurabuild
 export UPLOAD_DIR=./uploads
+alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
+
+The PostgreSQL database must exist before migrations run. For a complete local stack, use `docker compose up --build` from the repository root.
 
 ## Tests
 

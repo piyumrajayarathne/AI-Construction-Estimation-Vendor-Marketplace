@@ -33,7 +33,7 @@ export function ProjectListPage() {
       <PageHeader
         eyebrow="Projects"
         title="Project list"
-        description="Every job you own. Open a project to upload PDFs, review activity, or check masonry estimation status."
+        description="Open a project to manage files, activity, and masonry estimates."
         actions={
           <Link to="/projects/new">
             <Button>

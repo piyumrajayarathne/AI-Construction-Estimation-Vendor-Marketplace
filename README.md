@@ -228,17 +228,24 @@ The Vite development server will provide the frontend URL in the terminal.
 
 ### Docker
 
-The project also includes Docker Compose configuration for running the application services together.
+Start PostgreSQL, the FastAPI API, and the frontend together. The frontend proxies `/api` requests to the backend.
 
-```bash
+```powershell
+Copy-Item .env.example .env
 docker compose up --build
 ```
 
-To stop the services:
+Open the app at `http://localhost:43123`. The API health endpoint is `http://localhost:8000/api/health`.
+
+The example environment is for local development only. Set a private `JWT_SECRET` before using the stack outside a local machine.
+
+Stop the services with:
 
 ```bash
 docker compose down
 ```
+
+For separate local servers, start the backend on port `8000` and then run the Vite frontend. Its `/api` proxy already targets the backend.
 
 ---
 

@@ -16,7 +16,7 @@ AURABUILD is a construction intelligence workspace for Benchmark Residences – 
 | --- | --- |
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, `fetch` |
 | Backend | Python 3.11, FastAPI (modular routers), SQLAlchemy 2, Alembic, JWT, PyMuPDF |
-| Database | PostgreSQL 15 (SQLite allowed for local/dev tests) |
+| Database | PostgreSQL 15 |
 | Object storage | Local filesystem under `UPLOAD_DIR` (MinIO-compatible key layout; paths are not exposed) |
 | Jobs | FastAPI `BackgroundTasks` for PDF processing. Redis/Celery is optional and not required locally. |
 | Packaging | Docker Compose: `frontend`, `backend`, `postgres` |
