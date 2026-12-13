@@ -1,9 +1,10 @@
 ﻿import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/Button";
 import { ErrorAlert } from "../components/ErrorAlert";
 import { Field, TextInput } from "../components/Field";
 import { useAuth } from "../hooks/useAuth";
+import { marketReturn } from "../services/marketplace";
 import { cn } from "../utils/cn";
 import { getErrorMessage } from "../utils/errors";
 
@@ -12,6 +13,7 @@ type RoleChoice = "customer" | "vendor";
 export function RegisterPage() {
   const { registerUser } = useAuth();
   const navigate = useNavigate();
+  const checkout = marketReturn(useLocation().search);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,9 +39,9 @@ export function RegisterPage() {
         email: email.trim(),
         password,
         full_name: fullName.trim(),
-        role,
+        role: checkout ? "customer" : role,
       });
-      navigate("/dashboard", { replace: true });
+      navigate(checkout ?? "/dashboard", { replace: true });
     } catch (err) {
       setError(getErrorMessage(err, "Registration could not be completed."));
     } finally {
@@ -54,12 +56,12 @@ export function RegisterPage() {
       </p>
       <h1 className="mt-2 text-[30px] leading-tight font-semibold tracking-tight text-ink">Join AURABUILD</h1>
       <p className="mt-1 text-sm text-muted">
-        Customers set up projects and drawings. Vendors can register now;
-        marketplace tools are coming later. Admin accounts cannot be self-created.
+        {checkout ? "Create a customer account to review your marketplace request."
+          : "Choose a customer or vendor account to join AURABUILD."}
       </p>
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
         {error ? <ErrorAlert title="Registration failed" message={error} /> : null}
-        <fieldset>
+        {!checkout && <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink">Role</legend>
           <div className="grid grid-cols-2 gap-2">
             {(
@@ -98,7 +100,7 @@ export function RegisterPage() {
               </button>
             ))}
           </div>
-        </fieldset>
+        </fieldset>}
         <Field label="Full name" htmlFor="full_name">
           <TextInput
             id="full_name"
@@ -149,7 +151,7 @@ export function RegisterPage() {
       </form>
       <p className="mt-5 text-center text-sm text-muted">
         Already registered?{" "}
-        <Link className="font-medium text-secondary hover:underline" to="/login">
+        <Link className="font-medium text-secondary hover:underline" to={checkout ? `/login?${new URLSearchParams({ returnTo: checkout })}` : "/login"}>
           Sign in
         </Link>
       </p>
