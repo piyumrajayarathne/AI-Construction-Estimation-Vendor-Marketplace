@@ -3,6 +3,8 @@ from pathlib import Path
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.exc import ArgumentError
+from sqlalchemy.engine import make_url
 
 
 class Settings(BaseSettings):
@@ -12,7 +14,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me-in-local-only"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480
-    database_url: str = "postgresql+psycopg2://aurabuild:aurabuild@localhost:5432/aurabuild"
+    database_url: str
     upload_dir: str = str(Path("./uploads").resolve())
     cors_origins: str = "http://localhost:43123,http://127.0.0.1:43123"
     llm_enabled: bool = False
@@ -24,10 +26,14 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def require_postgresql(self):
-        if self.environment.lower() != "test" and not self.database_url.startswith(
-            ("postgresql://", "postgresql+psycopg2://")
-        ):
-            raise ValueError("DATABASE_URL must use PostgreSQL.")
+        try:
+            url = make_url(self.database_url)
+        except (ArgumentError, TypeError, ValueError) as exc:
+            raise ValueError("DATABASE_URL must be a valid PostgreSQL connection URL.") from exc
+        if url.drivername not in ("postgresql", "postgresql+psycopg2"):
+            raise ValueError("DATABASE_URL must use PostgreSQL with the psycopg2 driver.")
+        if not url.host or not url.database:
+            raise ValueError("DATABASE_URL must include a PostgreSQL host and database name.")
         return self
 
 
