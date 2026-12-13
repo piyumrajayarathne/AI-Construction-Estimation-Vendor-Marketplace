@@ -1,4 +1,4 @@
-﻿import { cn } from "../utils/cn";
+import { cn } from "../utils/cn";
 import { titleCase } from "../utils/format";
 
 type Tone = { badge: string; dot: string };
@@ -29,6 +29,13 @@ const VERIFY_STYLES: Record<string, Tone> = {
   suspended: { badge: "border-[#F1C0C0] bg-[#FBE9E9] text-danger", dot: "bg-danger" },
 };
 
+const ESTIMATION_STYLES: Record<string, Tone> = {
+  unavailable: { badge: "border-line bg-[#ECEBE6] text-muted", dot: "bg-neutral" },
+  pending: { badge: "border-[#E9D8A2] bg-[#FFF3CD] text-warning-text", dot: "bg-warning" },
+  partial: { badge: "border-[#E9D8A2] bg-[#FFF3CD] text-warning-text", dot: "bg-warning" },
+  ready: { badge: "border-[#CFE6D6] bg-[#E8F5EE] text-success", dot: "bg-success" },
+};
+
 const UNKNOWN: Tone = {
   badge: "border-line bg-[#ECEBE6] text-muted",
   dot: "bg-neutral",
@@ -36,19 +43,31 @@ const UNKNOWN: Tone = {
 
 type StatusBadgeProps = {
   value?: string | null;
-  kind?: "project" | "document" | "verification";
+  kind?: "project" | "document" | "verification" | "estimation";
   className?: string;
 };
 
-export function StatusBadge({ value, kind = "project", className }: StatusBadgeProps) {
+export function StatusBadge({
+  value,
+  kind = "project",
+  className,
+}: StatusBadgeProps) {
   const key = (value ?? "unknown").toLowerCase();
-  const palette = kind === "document"
-    ? DOCUMENT_STYLES
-    : kind === "verification"
-      ? VERIFY_STYLES
-      : PROJECT_STYLES;
+
+  const palette =
+    kind === "document"
+      ? DOCUMENT_STYLES
+      : kind === "verification"
+        ? VERIFY_STYLES
+        : kind === "estimation"
+          ? ESTIMATION_STYLES
+          : PROJECT_STYLES;
+
   const tone = palette[key] ?? UNKNOWN;
-  const isActive = (kind === "document" && key === "processing") || (kind === "project" && key === "analyzing");
+
+  const isActive =
+    (kind === "document" && key === "processing") ||
+    (kind === "project" && key === "analyzing");
 
   return (
     <span
@@ -58,10 +77,15 @@ export function StatusBadge({ value, kind = "project", className }: StatusBadgeP
         className,
       )}
     >
-      <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", tone.dot, isActive && "animate-status-pulse")} />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "h-1.5 w-1.5 rounded-full",
+          tone.dot,
+          isActive && "animate-status-pulse",
+        )}
+      />
       {titleCase(value)}
     </span>
   );
 }
-
-

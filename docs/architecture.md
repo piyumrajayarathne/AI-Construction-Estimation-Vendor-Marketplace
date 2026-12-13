@@ -1,13 +1,13 @@
 # AURABUILD architecture
 
-AURABUILD is a construction intelligence workspace for Benchmark Residences – Sri Lanka. This slice covers authentication, customer projects, PDF intake, extracted text, an honest masonry estimation stub, and foundation placeholders for marketplace / vendor / admin.
+AURABUILD is a construction intelligence workspace for Benchmark Residences – Sri Lanka. This slice covers authentication, customer projects, PDF intake, extracted text, masonry extraction with human verification, a deterministic masonry estimation, and foundation placeholders for marketplace / vendor / admin.
 
 ## Principles
 
 - Existing BOQs are source documents, not generated output.
 - The product does not invent quantities, rates, CIDA, or BSR numbers.
-- Missing data is flagged. Human verification stays `unverified` until a reviewer exists.
-- The estimation engine may be a stub. `pending` and `unavailable` are valid, honest states.
+- Missing data is flagged. Only values a person has verified are used in an estimate.
+- `unavailable` and `partial` are valid, honest estimation states; a missing value is never treated as zero.
 - The assistant must not pretend to be connected when no language model is configured.
 
 ## Stack
@@ -29,7 +29,8 @@ Browser (Vite :43123)
                 ├─ auth
                 ├─ projects + activity
                 ├─ documents + chunks
-                ├─ estimation (stub)
+                ├─ masonry extraction + verification
+                ├─ estimation (deterministic)
                 └─ ai status
          PostgreSQL 15
          uploads/  (opaque keys only)
@@ -41,7 +42,7 @@ Customers and vendors self-register. Admin cannot be created through the public 
 
 ### Projects
 
-A project is a job folder owned by one user. List/get/patch are ownership-checked. Status starts at `draft` and may move to `analyzing` when a document is processed. The API refuses `estimated` without a connected engine.
+A project is a job folder owned by one user. List/get/patch are ownership-checked. Status starts at `draft` and may move to `analyzing` when a document is processed, and to `estimated` when the masonry estimation is `ready`. Users can't set `estimated` themselves.
 
 ### Documents
 
@@ -49,7 +50,11 @@ Multipart field name is `file`. Optional `document_kind`: `drawing` | `specifica
 
 ### Estimation
 
-`GET`/`POST /api/projects/{id}/estimation` return `pending` or `unavailable`, `lines: []`, `missing_data`, and `verification_status: unverified`. No line items are fabricated.
+`POST /api/projects/{id}/estimation` runs the deterministic masonry engine (`masonry-deterministic-v1`) over **verified** existing-BOQ masonry items; `GET` returns the last saved result. The only rule is `amount = verified quantity × verified rate` (Decimal, rounded to 0.01, LKR). Status is `ready`, `partial` or `unavailable`. See [masonry-estimation-and-verification.md](./masonry-estimation-and-verification.md) for exactly what is and isn't supported.
+
+### Masonry extraction and verification
+
+Processing an `existing_boq` or `specification` PDF also extracts masonry lines into `masonry_items`, each with its document, page and original text. A reviewer confirms, corrects (with a note) or rejects each item; every decision is stored in `verification_decisions` and the activity log.
 
 ### AI
 
